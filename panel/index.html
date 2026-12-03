@@ -52,6 +52,11 @@
   .styleCard .t { font-size:10px; color:var(--dim); margin-top:6px; }
   .s1 { font-size:12px; } .s1 b { font-weight:800; }
   .s2 { font-size:9px; font-weight:300; } .s2 b { display:block; font-size:14px; font-weight:900; }
+  #emoBox { border:1px solid var(--acc); border-radius:4px; padding:6px 8px; margin:6px 0; } #emoGrid { display:grid; grid-template-columns:repeat(auto-fill, 34px); gap:3px; max-height:190px; overflow:auto; margin:4px 0; }
+  #emoGrid button { width:34px; height:34px; padding:3px; background:#1b1b1b; font-size:18px; line-height:1; } #emoGrid img { width:26px; height:26px; object-fit:contain; display:block; }
+  .emoIt { display:flex; flex-wrap:wrap; gap:6px; align-items:center; border-top:1px solid var(--line); padding:5px 0; font-size:11px; } .emoIt img { width:24px; height:24px; object-fit:contain; } .emoIt label { display:flex; gap:4px; align-items:center; color:var(--dim); flex:1 1 90px; } .emoIt input[type=range] { min-width:50px; }
+  .w.emo { padding:0 2px; } .w.emo img { height:16px; vertical-align:middle; } .emoAdd { margin-left:auto; flex:0 0 auto; display:flex; gap:4px; align-items:center; padding:2px 7px 2px 4px; font-size:10px; border-radius:99px; border-color:var(--acc); background:transparent; } .emoAdd img { width:16px; height:16px; } .emoAdd:hover { background:var(--acc); } .emoT { font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; grid-column:1/-1; } #emoGrid button { position:relative; } #emoGrid .st { position:absolute; right:-2px; top:-5px; font-size:12px; line-height:1; color:var(--dim); opacity:0; padding:1px; } #emoGrid button:hover .st, #emoGrid .st.on { opacity:1; } #emoGrid .st.on { color:var(--yel); }
+  .s4 { line-height:.72; } .s4 b { display:block; font-size:14px; font-weight:900; } .s4 i { position:relative; font-size:15px; -webkit-text-stroke:3px #1b1b1b; paint-order:stroke fill; }
   .s3 { font-size:11px; font-weight:800; } .s3 span { background:#ffd400; color:#111; border-radius:3px; padding:0 3px; }
   #swatches { display:flex; flex-wrap:wrap; gap:5px; align-items:center; }
   .sw { width:22px; height:22px; border-radius:4px; border:1px solid #0006; cursor:pointer; }
@@ -105,12 +110,28 @@
   #brandBar button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
   #brandBar .none { color:var(--dim); font-size:11px; }
   #updBar button { background:#fff; color:var(--acc); border-color:#fff; font-weight:800; }
+  #tabSeg { margin:0 0 8px; } #tabSeg button { padding:6px 4px; font-weight:600; }
+  .animGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:6px; align-items:start; }
+  .anCell { display:flex; flex-direction:column; gap:3px; min-width:0; } .anCell select, .anCell input { width:100%; min-width:0; font-size:10px; padding:3px 4px; }
+  #anBar { position:sticky; top:-10px; background:var(--bg); z-index:4; padding:6px 0; border-bottom:1px solid var(--line); margin-bottom:6px; } #anHelp { font-size:11px; color:var(--dim); min-height:3.1em; margin-top:5px; } #anAdj { border:1px solid var(--acc); border-radius:4px; padding:4px 8px; margin-top:6px; } .anLbl { display:flex; gap:5px; align-items:center; font-size:10px; color:var(--dim); } .anLbl input { flex:1; min-width:0; }
+  .animBtn { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:8px; text-align:left; background:#1b1b1b; }
+  .animBtn b { font-size:12px; } .animBtn span { font-size:10px; color:var(--dim); }
+  .animBtn:hover { border-color:var(--acc); background:#1b1b1b; }
+  .animBtn.last { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc) inset; }
+  #clStatus { margin-top:6px; min-height:1em; white-space:pre-wrap; font-size:11px; } #clStatus.ok { color:var(--ok); } #clStatus.err { color:var(--err); }
+  #cuStatus { margin-top:6px; min-height:1em; white-space:pre-wrap; font-size:11px; } #cuStatus.ok { color:var(--ok); } #cuStatus.err { color:var(--err); }
+  .cuIt { border:1px solid var(--line); border-left:3px solid var(--ok); border-radius:4px; padding:6px 8px; margin-bottom:5px; } .cuIt.warn { border-left-color:var(--yel); } .cuIt.miss { border-left-color:var(--err); }
+  .cuIt b { font-weight:600; display:block; } .cuIt .said { color:var(--dim); font-size:11px; margin:2px 0; } .cuIt select { width:100%; font-size:11px; } textarea { font:inherit; color:var(--tx); background:#1b1b1b; border:1px solid var(--line); border-radius:4px; padding:6px; }
+  #anStatus { margin-top:6px; min-height:1em; white-space:pre-wrap; font-size:11px; }
+  #anStatus.ok { color:var(--ok); } #anStatus.err { color:var(--err); }
 </style>
 </head>
 <body>
 <h1 style="position:relative"><span class="wide">Captionation</span><small>v<span id="verTxt"></span> · by <b>Manuel Aldana</b></small>
   <div class="seg" id="langSeg" style="position:absolute;right:0;top:0"><button data-l="es">ES</button><button data-l="en">EN</button></div></h1>
 <div id="updBar"><span id="updTxt"></span><button id="updBtn">Descargar</button></div>
+<div class="seg" id="tabSeg"><button data-t="subs" class="on">Subtítulos</button><button data-t="clips">Clips</button><button data-t="cut">Corte</button><button data-t="anim">Animaciones</button></div>
+<div id="tabSubs">
 <div id="pvWrap">
   <div class="row" style="margin:0 0 4px"><span class="path" id="pvInfo">Vista previa · clic en un subtítulo de la lista para verlo</span>
     <div class="seg" id="pvFmt"><button data-f="v">9:16</button><button data-f="h">16:9</button></div></div>
@@ -138,7 +159,7 @@
 
 <details open>
   <summary>1 · Subtítulos</summary>
-  <div class="row"><button id="btnTxt">Cargar .txt / .srt</button><span class="path" id="txtInfo">—</span></div>
+  <div class="row"><button id="btnTxt">Cargar .txt / .srt</button><button id="btnTxtOut" title="Toda la transcripción como texto corrido (Bloc de notas)">Guardar .txt</button><span class="path" id="txtInfo">—</span></div>
   <div class="row">
     <label>Negritas automáticas</label>
     <select id="rule">
@@ -154,6 +175,16 @@
   <div class="row" id="rowList"><label>Lista (separada por comas)</label><input type="text" id="ruleList" style="flex:1" placeholder="agua, filtro, mimarca"></div>
   <div class="row"><button id="btnRule">Aplicar regla a todo</button><label style="flex:0 0 auto"><input type="checkbox" id="caps"> MAYÚSCULAS</label></div>
   <div id="list"></div>
+  <p class="hint" id="emoTip" style="display:none">¿Emojis? Pulsa <b>Emoji</b> al final de cualquier línea. Son opcionales.</p>
+  <div id="emoBox" style="display:none">
+    <div class="row"><b id="emoFor" style="flex:1 1 auto;font-size:11px"></b><button id="emoClose">Cerrar</button></div>
+    <div class="row"><input type="text" id="emoQ" style="flex:1 1 120px;min-width:0" placeholder="Buscar: fuego, risa, dinero…"><select id="emoMode" style="flex:1 1 100px;min-width:0"><option value="line">En la línea</option><option value="top">Arriba del bloque</option><option value="free">Posición libre</option></select><select id="emoPos" style="flex:1 1 100px;min-width:0"></select></div>
+    <div id="emoGrid"></div>
+    <div id="emoList"></div>
+    <div class="row"><button id="emoDir">Mi carpeta…</button><button id="emoDirX" style="display:none">Quitar carpeta</button><button id="emoWeb">Abrir Emojipedia</button></div>
+    <p class="hint">Ctrl+V pega aquí una imagen copiada y la guarda en tu equipo. En tu carpeta, los archivos llamados como el código (1f525.png) reemplazan a los incluidos.</p>
+    <div id="emoMsg" class="hint"></div>
+  </div>
   <p class="hint">Clic en una palabra = bold / regular. Si el archivo trae *asteriscos*, se respetan.</p>
   <div id="aeEditRow" style="display:none;margin-top:6px">
     <div class="row"><button id="btnAeRead" class="adj" title="Selecciona en la línea de tiempo la capa CAP del subtítulo">Corregir subtítulo seleccionado</button></div>
@@ -167,6 +198,7 @@
   <div class="styles">
     <div class="styleCard" data-card="clasico"><div class="s1">viva <b>la vida loca</b></div><div class="t">Clásico</div></div>
     <div class="styleCard" data-card="tipo"><div class="s2">Si tiene<b>virus</b>o alguna</div><div class="t">Resalte al centro</div></div>
+    <div class="styleCard" data-card="recorte" data-ae><div class="s4"><b>doble</b><i>línea</i></div><div class="t">Recorte</div></div>
     <div class="styleCard" data-card="karaoke"><div class="s3">LA <span>VIDA</span> LOCA</div><div class="t">Karaoke</div></div>
   </div>
   <div class="row fontTxt" style="margin-top:8px;display:none"><label>Fuente regular</label><input class="font" id="fontReg" list="fontList" placeholder="SegoeUI"></div>
@@ -199,7 +231,17 @@
       <option value="5">Máquina de escribir</option>
       <option value="6">Caer desde arriba</option>
       <option value="7">Zoom (desde grande)</option>
+      <option value="8" data-ae>Estirar (en vertical)</option>
+      <option value="9" data-ae>Escritura (con cursor)</option>
+      <option value="10" data-ae>Selector (cursor que arrastra)</option>
+      <option value="11" data-ae>Caja (tapa cada palabra)</option>
+      <option value="12" data-ae>Neón (se enciende)</option>
+      <option value="13" data-ae>Parpadeo (tiras y destellos)</option>
+      <option value="14" data-ae>Píxel (se arma en cuadros)</option>
     </select></div>
+  <div class="row" id="rowJunta" style="display:none"><label>Recorte: juntar los renglones (%)</label><input type="number" id="junta" min="-100" max="300" step="5" value="100"></div>
+  <p class="hint" id="recHint" style="display:none">Recorte: lo que va antes de la parte en negrita queda arriba; desde la negrita, abajo y encima. Súbelo para juntarlos más.</p>
+  <p class="hint" id="colHint" style="display:none">Usa el "Color de la caja de resalte" de la sección 4.</p>
   <div class="row"><label>Retraso entre palabras (frames)</label><input type="number" id="retraso" min="0" step="1" value="2"></div>
   <div class="row"><label>Duración de la entrada (frames)</label><input type="number" id="vel" min="1" step="1" value="6"></div>
   <div class="row"><label>Tamaño de letra</label><input type="number" id="tam" min="10" step="1" value="85"></div>
@@ -257,9 +299,142 @@
   </div>
   <div id="status"></div>
 </details>
+</div>
+
+<div id="tabClips" style="display:none">
+  <div id="clNoAe" class="hint" style="display:none">Los clips necesitan abrirse desde Premiere o After Effects.</div>
+  <details open>
+    <summary>1 · Video</summary>
+    <p class="hint" style="margin:0 0 6px">Selecciona una capa de la línea de tiempo, o deja abierta la composición (si acortas el área de trabajo, solo se usa ese tramo). La original no se modifica.</p>
+    <div class="row"><button id="clRead">Ver qué se usará</button><span class="path" id="clSrc">—</span></div>
+  </details>
+  <details open>
+    <summary>2 · Qué buscar</summary>
+    <div class="row"><label>Tipo de contenido</label><select id="clType"><option value="libre">Libre</option><option value="historia">Historia (inicio, nudo y cierre)</option><option value="directo">Directo o podcast</option><option value="grano">Al grano (una idea)</option><option value="tutorial">Explicación o tutorial</option></select></div>
+    <div class="row" style="margin:0"><span class="said" id="clTypeHint"></span></div>
+    <div class="row"><label>Modo</label><select id="clMode"><option value="auto">Automático (sin IA)</option><option value="ai">Mejores momentos con IA</option><option value="ask">Lo que yo indique (IA)</option></select></div>
+    <div class="row" id="clAskRow"><input type="text" id="clAsk" style="flex:1 1 100%" placeholder="Ej.: donde habla de precios, la anécdota de su mamá, los consejos…"></div>
+    <div id="clAiBox"><div class="row"><label>IA</label><select id="clAi" style="flex:1 1 140px;min-width:0"></select><button id="clGet">Descargar IA (opcional)…</button></div><p class="hint" id="clAiHint" style="margin:0 0 4px"></p></div>
+    <div class="row"><label>Duración de cada clip (s)</label><input type="number" id="clMin" min="3" step="5" value="20" title="Mínimo"><input type="number" id="clMax" min="5" step="5" value="60" title="Máximo"></div>
+    <div class="row"><label>Cuántos clips como máximo</label><input type="number" id="clN" min="1" max="30" step="1" value="5"></div>
+    <div class="row"><label>Gancho al inicio</label><select id="clHook"><option value="no">No buscar</option><option value="auto">Solo si hace falta</option><option value="yes">Siempre que exista</option></select></div>
+    <div class="row"><label>Contexto (presenta el tema)</label><select id="clCtx"><option value="no">No buscar</option><option value="auto">Solo si hace falta</option><option value="yes">Siempre que exista</option></select></div>
+    <div class="row"><label>Cierre</label><select id="clClose"><option value="no">No buscar</option><option value="auto">Solo si hace falta</option></select></div>
+    <div class="row"><button class="primary" id="clGo">Buscar momentos</button><button id="clStop" style="display:none">Cancelar</button></div>
+    <div class="row"><div class="bar"><div id="clBar"></div></div></div>
+    <div id="clInfo" class="hint"></div>
+  </details>
+  <details open>
+    <summary>3 · Momentos</summary>
+    <div id="clList"></div>
+    <div class="row"><label>Formato</label><select id="clFmt"><option value="same">Igual al original</option><option value="v">Vertical 9:16 (centrado)</option><option value="q">Cuadrado 1:1 (centrado)</option></select></div>
+    <div class="row"><label><input type="checkbox" id="clSil"> Quitar silencios de cada clip</label></div>
+    <div class="row"><label title="Una composición con todos los clips seguidos"><input type="checkbox" id="clAll"> Crear también una con todos seguidos</label></div>
+    <div class="row"><button class="primary" id="clBuild">Crear clips elegidos</button></div>
+    <div id="clStatus"></div>
+  </details>
+</div>
+
+<div id="tabCut" style="display:none">
+  <div id="cuNoAe" class="hint" style="display:none">El corte necesita abrirse desde Premiere o After Effects.</div>
+  <details open>
+    <summary>1 · Crudos</summary>
+    <p class="hint" style="margin:0 0 6px">Selecciona los videos (o su carpeta) en el panel Proyecto y pulsa Leer crudos.</p>
+    <div class="row"><button id="cuRead">Leer crudos</button><span class="path" id="cuClips">—</span></div>
+    <div class="row"><button class="primary" id="cuGo">Transcribir crudos</button><button id="cuStop" style="display:none">Cancelar</button></div>
+    <div class="row"><div class="bar"><div id="cuBar"></div></div></div>
+    <div id="cuInfo" class="hint"></div>
+  </details>
+  <details open>
+    <summary>2 · Guion</summary>
+    <textarea id="cuScript" rows="7" style="width:100%;resize:vertical" placeholder="Pega aquí el guion, tal cual. Las indicaciones entre [corchetes] o (paréntesis) y los rótulos como HOOK: se ignoran."></textarea>
+    <div class="row"><button id="cuLoad">Cargar .txt</button><button class="primary" id="cuMatch">Buscar tomas</button></div>
+  </details>
+  <details open>
+    <summary>3 · Tomas</summary>
+    <p class="hint" style="margin:0 0 6px">Por cada frase se elige la toma más fiel y más reciente. Puedes cambiarla o quitarla.</p>
+    <div id="cuList"></div>
+  </details>
+  <details open>
+    <summary>4 · Corte</summary>
+    <div class="row"><label>Tipo de corte</label><select id="cuMode"><option value="clean">Limpio (sin silencios)</option><option value="loose">Suelto (con aire para ajustar)</option></select></div>
+    <div class="row"><label>Silencio mínimo a quitar (ms)</label><input type="number" id="cuSil" min="120" step="50" value="350"></div>
+    <div class="row"><label>Aire antes / después de la voz (ms)</label><input type="number" id="cuIn" min="0" step="10" value="80"><input type="number" id="cuOut" min="0" step="10" value="120"></div>
+    <div class="row"><label>Aire del corte suelto (ms)</label><input type="number" id="cuHandle" min="0" step="50" value="500"></div>
+    <div class="row"><button class="primary" id="cuBuild">Armar corte</button><button id="cuSilence" title="Sin guion: deja todo lo hablado y quita los silencios">Solo quitar silencios</button></div>
+    <div class="row"><button class="adj" id="cuSubs" disabled title="Pasa las palabras del corte a la pestaña Subtítulos, sin volver a transcribir">Subtitular este corte</button></div>
+    <div id="cuStatus"></div>
+  </details>
+</div>
+
+<div id="tabAnim" style="display:none">
+  <div id="anNoAe" class="hint" style="display:none">Las animaciones funcionan en After Effects. Abre este panel desde After Effects (Ventana › Extensiones › Captionation).</div>
+  <div id="anBar">
+    <div class="row" style="margin:0"><button class="adj" id="anVar" title="Da otra versión de lo seleccionado (o de lo último que hiciste)">↻ Variante</button><button id="anAdjBtn" title="Velocidad, escala, grosor y color de lo que ya hiciste">Ajustar</button><button id="anDel" title="Quita la animación de las capas seleccionadas y deja todo como estaba">Quitar</button><span class="path" id="anLast">—</span></div>
+    <div id="anAdj" style="display:none">
+      <div class="row"><label>Velocidad (%)</label><input type="range" data-j="speed" min="25" max="300" step="5" value="100"><input type="number" data-n="speed" min="25" max="400" value="100"></div>
+      <div class="row"><label>Escala (%)</label><input type="range" data-j="scale" min="25" max="300" step="5" value="100"><input type="number" data-n="scale" min="25" max="400" value="100"></div>
+      <div class="row"><label>Grosor</label><input type="range" data-j="width" min="0.3" max="3" step="0.1" value="1"><input type="number" data-n="width" min="0.1" max="6" step="0.1" value="1"></div>
+      <div class="row"><label>Color</label><input type="color" data-j="color" value="#ffffff"></div>
+    </div>
+    <div id="anHelp">Pasa el cursor sobre un botón para ver qué hace.</div>
+    <div id="anStatus"></div>
+  </div>
+  <details open>
+    <summary>Opciones</summary>
+    <div class="row"><label>Color</label><input type="color" id="anColor" value="#c8ff00"><div id="anSw" style="display:flex;gap:4px"></div></div>
+    <div class="row"><label>Duración (frames)</label><input type="number" id="anDur" min="3" step="1" value="15"></div>
+    <div class="row"><label>Grosor</label><input type="range" id="anW" min="0.4" max="2.5" step="0.1" value="1"></div>
+    <div class="row"><label>Escalonar capas (frames)</label><input type="number" id="anStag" min="0" step="1" value="3"></div>
+  </details>
+  <details open>
+    <summary>A · Entradas</summary>
+    <p class="hint" style="margin:0 0 6px">Selecciona texto, imagen o video y deja el cabezal donde debe aparecer.</p>
+    <div class="animGrid">
+      <div class="anCell"><button class="animBtn" data-a="neon" data-h="Aparece encendido en el color elegido y se enfría hasta su color real."><b>Neón</b><span>halo que se enfría</span></button></div>
+      <div class="anCell"><button class="animBtn" data-a="flick" data-h="Tiras finas barren desde una esquina y la capa aparece a destellos."><b>Parpadeo</b><span>tiras desde una esquina</span></button><select data-o="dir"><option value="lt">Arriba izq.</option><option value="rt">Arriba der.</option><option value="lb">Abajo izq.</option><option value="rb">Abajo der.</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="drop" data-h="Cae estirada, se aplasta y rebota."><b>Caída</b><span>cae y rebota</span></button><select data-o="dir"><option value="t">Desde arriba</option><option value="b">Desde abajo</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="stretch" data-h="Entra alargada en vertical y vuelve a su tamaño, sin moverse de su sitio ni rebotar."><b>Estirar</b><span>se alarga en vertical</span></button></div>
+      <div class="anCell"><button class="animBtn" data-a="write" data-h="Se descubre renglón por renglón siguiendo el cursor, que parpadea al terminar."><b>Escritura</b><span>con cursor de escribir</span></button><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option></select><select data-o="kind"><option value="white">Cursor blanco</option><option value="color">Cursor de color</option><option value="none">Sin cursor</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="select" data-h="Un cursor dibuja el recuadro de selección y revela lo que hay dentro. Puedes ponerle nombre al cursor."><b>Selector</b><span>un cursor lo arrastra</span></button><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option></select><input type="text" data-o="label" placeholder="Nombre (opcional)" maxlength="24"></div>
+      <div class="anCell"><button class="animBtn" data-a="boxes" data-h="Una caja tapa cada palabra y se retira mientras el texto parpadea."><b>Caja</b><span>tapa y descubre</span></button></div>
+      <div class="anCell"><button class="animBtn" data-a="pixel" data-h="La capa (texto, imagen o video) se arma en cuadros. Los cuadros usan el color elegido; el brillo se puede quitar."><b>Píxel</b><span>se arma en cuadros</span></button><select data-o="dir"><option value="azar">Al azar</option><option value="t">Arriba → abajo</option><option value="b">Abajo → arriba</option><option value="l">Izq → der</option><option value="r">Der → izq</option></select><select data-o="grid"><option value="16">Cuadro medio</option><option value="9">Cuadro grande</option><option value="26">Cuadro chico</option></select><select data-o="glow"><option value="1">Con brillo</option><option value="0">Sin brillo</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="shots" data-h="Selecciona 2 o más imágenes: entran en abanico, con esquinas redondas y un borde de luz del color elegido. Mueve todas con su Control capturas."><b>Capturas</b><span>abanico con luz</span></button><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="cutout" data-h="Escribe dos frases en dos capas de texto (una arriba y otra abajo), selecciona las dos y pulsa. La de abajo sube, se encima y recorta a la de arriba. Después, en la capa Control recorte, los deslizadores Juntar y De lado las acomodan."><b>Recorte</b><span>une dos frases</span></button><label class="anLbl">Juntar<input type="range" data-o="join" min="-50" max="250" step="5" value="100"></label></div>
+    </div>
+  </details>
+  <details open>
+    <summary>B · Trazos</summary>
+    <p class="hint" style="margin:0 0 6px">Entrada: el trazo vuela desde el cabezal y, al llegar, la capa seleccionada se enciende. Transición: el color cubre la pantalla y destapa la capa seleccionada.</p>
+    <div class="animGrid">
+      <div class="anCell"><button class="animBtn" data-a="trails" data-h="Una gota de luz vuela por la pantalla y, cuando llega, enciende la capa."><b>Trazos</b><span>una gota que llega</span></button><select data-o="role"><option value="in">Entrada</option><option value="free">Solo el trazo</option><option value="trans">Transición</option></select><select data-o="path"><option value="azar">Al azar</option><option value="barrido">Barrido</option><option value="arco">Arco</option><option value="ola">Ola</option><option value="diagonal">Diagonal</option><option value="lazo">Lazo</option><option value="ruta">Ruta</option><option value="serpiente">Serpiente</option><option value="u">En U</option><option value="espiral">Espiral</option><option value="ese">En S</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="streak" data-h="Un trazo cruza de lado a lado y, al pasar por encima, enciende la capa."><b>Estela</b><span>cruza la pantalla</span></button><select data-o="role"><option value="in">Entrada</option><option value="free">Solo el trazo</option><option value="trans">Transición</option></select><select data-o="path"><option value="azar">Al azar</option><option value="barrido">Barrido</option><option value="arco">Arco</option><option value="ola">Ola</option><option value="diagonal">Diagonal</option><option value="lazo">Lazo</option><option value="ruta">Ruta</option><option value="serpiente">Serpiente</option><option value="u">En U</option><option value="espiral">Espiral</option><option value="ese">En S</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="lines" data-h="Varios haces rectos cruzan a toda velocidad y encienden la capa."><b>Líneas</b><span>haces rectos</span></button><select data-o="role"><option value="in">Entrada</option><option value="free">Solo el trazo</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option><option value="t">Arriba → abajo</option><option value="b">Abajo → arriba</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="arcs" data-h="Curvas de luz pasan sobre lo seleccionado (va muy bien con Capturas)."><b>Arcos</b><span>curvas de luz</span></button><select data-o="role"><option value="in">Entrada</option><option value="free">Solo el trazo</option><option value="trans">Transición</option></select></div>
+    </div>
+  </details>
+  <details open>
+    <summary>C · Elementos</summary>
+    <p class="hint" style="margin:0 0 6px">Solo: nacen en el cabezal, sobre la capa seleccionada si hay una. Entrada o Transición: necesitan una capa seleccionada.</p>
+    <div class="animGrid">
+      <div class="anCell"><button class="animBtn" data-a="load" data-h="Barra o signo que se completa. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Carga</b><span>barra o signo</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="bar">Redondeada</option><option value="square">Cuadrada</option><option value="ring">Círculo</option><option value="x">X</option><option value="ex">!</option><option value="q">?</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="wave" data-h="Anillo que se expande, como un golpe. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Onda</b><span>anillo que se abre</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="blocks" data-h="Cuadros que nacen en una esquina. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Bloques</b><span>cuadros</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="lt">Arriba izq.</option><option value="rt">Arriba der.</option><option value="lb">Abajo izq.</option><option value="rb">Abajo der.</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="cursor" data-h="Un cursor llega y hace clic; como entrada, la capa se abre con el clic. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Cursor</b><span>llega y hace clic</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="arrow">Flecha</option><option value="hand">Mano</option><option value="pixel">Pixel</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="burst" data-h="Piezas disparadas desde el centro. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Explosión</b><span>piezas que salen</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="dia">Rombo</option><option value="circle">Círculo</option><option value="tri">Triángulo</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="slash" data-h="Un tajo de luz en diagonal; como entrada, la capa se abre por el tajo. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Corte</b><span>tajo de luz</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="arrow" data-h="Flecha dibujada a mano que señala. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Flecha</b><span>se dibuja y señala</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Desde la izq.</option><option value="r">Desde la der.</option><option value="t">Desde arriba</option><option value="b">Desde abajo</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="mark" data-h="Círculo, subrayado, tachado o visto a mano. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Marca</b><span>a mano alzada</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="circle">Círculo</option><option value="under">Subrayado</option><option value="strike">Tachado</option><option value="check">Visto ✓</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="wipe" data-h="Barras de color que cruzan. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Barrido</b><span>barras de color</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option><option value="t">Arriba → abajo</option><option value="b">Abajo → arriba</option></select></div>
+    </div>
+  </details>
+</div>
 <div id="credit"><span class="wide">Captionation</span> · by <b>Manuel Aldana</b> · <a href="#" id="siteLink" style="color:var(--acc)">manuelcasten.github.io</a></div>
 
+<script src="emoji/index.js"></script>
 <script src="picker.js"></script>
+<script src="cut.js"></script>
+<script src="clips.js"></script>
 <script>
 (function () {
   'use strict';
@@ -273,12 +448,12 @@
     colReg: 'Color regular', colBold: 'Color bold', bordeW: 'Borde grosor (px)', colBorde: 'Color borde',
     kar: 'Resaltar palabra (0 No 1 Caja 2 Color)', colAct: 'Color palabra activa', colCaja: 'Color caja resalte',
     cajaM: 'Caja margen (px)', cajaR: 'Caja redondeo (px)', glowI: 'Brillo intensidad', glowR: 'Brillo radio', sombra: 'Sombra (%)',
-    fOp: 'Fondo opacidad (%)', fColor: 'Color fondo', fMargen: 'Fondo margen (px)', fRed: 'Fondo redondeo (px)'
+    fOp: 'Fondo opacidad (%)', fColor: 'Color fondo', fMargen: 'Fondo margen (px)', fRed: 'Fondo redondeo (px)', junta: 'Recorte: juntar (%)'
   };
   // id del input -> nombre en la plantilla
   const NUMS = { estilo: P.estilo, esc: P.esc, retraso: P.retraso, vel: P.vel, tam: P.tam, posX: P.posX, posY: P.posY, cpl: P.cpl,
                  track2: P.track, bordeW: P.bordeW, kar: P.kar, cajaM: P.cajaM, cajaR: P.cajaR,
-                 glowI: P.glowI, glowR: P.glowR, sombra: P.sombra, fOp: P.fOp, fMargen: P.fMargen, fRed: P.fRed };
+                 glowI: P.glowI, glowR: P.glowR, sombra: P.sombra, fOp: P.fOp, fMargen: P.fMargen, fRed: P.fRed, junta: P.junta };
   const COLS = { colReg: P.colReg, colBold: P.colBold, colBorde: P.colBorde, colAct: P.colAct, colCaja: P.colCaja, fColor: P.fColor };
   const STYLE_IDS = Object.keys(NUMS).concat(Object.keys(COLS), ['fontReg', 'fontBold']);
 
@@ -286,6 +461,7 @@
   const CARDS = {
     clasico: { dis: 1, kar: 0, esc: 100, cpl: 18, fontReg: 'SegoeUI', fontBold: 'SegoeUI-Bold', caps: false },
     tipo:    { dis: 3, kar: 0, esc: 200, cpl: 26, fontReg: 'SegoeUI', fontBold: 'SegoeUI-Bold', caps: false }, // Captionation
+    recorte: { dis: 4, kar: 0, esc: 120, cpl: 18, fontReg: 'SegoeUI-Bold', fontBold: 'SegoeUI-BoldItalic', caps: false, estilo: 3, sombra: 0 }, // dos renglones encimados
     karaoke: { dis: 1, kar: 1, esc: 100, cpl: 16, fontReg: 'SegoeUI-Bold', fontBold: 'SegoeUIBlack', caps: true, track2: -20 }
   };
 
@@ -306,15 +482,15 @@
   // mismo panel en Premiere (PPRO) y After Effects (AEFT)
   const HOST = (() => { try { return JSON.parse(window.__adobe_cep__.getHostEnvironment()).appName; } catch (e) { return 'PPRO'; } })();
   const IS_AE = HOST === 'AEFT';
+  const APP = IS_AE ? 'After Effects' : 'Premiere';
   let aeLoad = null;
   function evalJsx(code) {
     return new Promise((res) => {
       if (!window.__adobe_cep__) { res('err:Este panel solo funciona dentro de Premiere Pro o After Effects.'); return; }
       const run = () => window.__adobe_cep__.evalScript(code, res);
-      if (!IS_AE) { run(); return; }
       if (!aeLoad) aeLoad = new Promise((ok) => {
         const d = (extPath() + '\\jsx').replace(/\\/g, '/');
-        window.__adobe_cep__.evalScript('$.global.SB_DIR=' + lit(d) + ';$.evalFile(new File(' + lit(d + '/host_ae.jsx') + '));"ok"', ok);
+        window.__adobe_cep__.evalScript('$.global.SB_DIR=' + lit(d) + ';$.evalFile(new File(' + lit(d + (IS_AE ? '/host_ae.jsx' : '/host_pr.jsx')) + '));"ok"', ok);
       });
       aeLoad.then(run);
     });
@@ -327,7 +503,7 @@
     catch (e) { return ''; }
   }
   // ---------- versión y aviso de actualizaciones (lee manuelcasten.github.io/version.json) ----------
-  const SB_VERSION = '4.3.0';
+  const SB_VERSION = '4.5.0';
   const SB_SITE = 'https://manuelcasten.github.io/';
   $('verTxt').textContent = SB_VERSION;
   $('siteLink').onclick = (e) => { e.preventDefault(); openUrl(SB_SITE); };
@@ -357,6 +533,121 @@
       $('updBar').classList.add('on');
     } catch (e) {} // sin internet: no pasa nada
   }, 1500);
+
+  // ---------- pestañas: Subtítulos / Animaciones ----------
+  (function tabs() {
+    const KEY = 'sb_tab';
+    const show = (t) => {
+      document.querySelectorAll('#tabSeg button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+      $('tabSubs').style.display = t === 'subs' ? '' : 'none';
+      $('tabClips').style.display = t === 'clips' ? '' : 'none';
+      $('tabCut').style.display = t === 'cut' ? '' : 'none';
+      $('tabAnim').style.display = t === 'anim' ? '' : 'none';
+      try { localStorage.setItem(KEY, t); } catch (e) {}
+    };
+    document.querySelectorAll('#tabSeg button').forEach((b) => { b.onclick = () => show(b.dataset.t); });
+    let t0 = 'subs'; try { t0 = localStorage.getItem(KEY) || 'subs'; } catch (e) {}
+    if (!document.querySelector('#tabSeg button[data-t=' + t0 + ']')) t0 = 'subs';
+    show(t0);
+  })();
+
+  // ---------- pestaña Animaciones (After Effects) ----------
+  (function anim() {
+    const AKEY = 'sb_anim2', ids = ['anColor', 'anDur', 'anW', 'anStag'], root = $('tabAnim');
+    const cell = (b) => b.closest('.anCell');
+    const perBtn = [...root.querySelectorAll('.anCell [data-o]')];
+    const oKey = (el) => cell(el).querySelector('.animBtn').dataset.a + '.' + el.dataset.o;
+    try { const s = JSON.parse(localStorage.getItem(AKEY) || '{}'); ids.forEach((i) => { if (s[i] !== undefined) $(i).value = s[i]; }); perBtn.forEach((el) => { if (s[oKey(el)] !== undefined) el.value = s[oKey(el)]; }); } catch (e) {}
+    const saveA = () => { const s = {}; ids.forEach((i) => { s[i] = $(i).value; }); perBtn.forEach((el) => { s[oKey(el)] = el.value; }); try { localStorage.setItem(AKEY, JSON.stringify(s)); } catch (e) {} };
+    ids.forEach((i) => $(i).addEventListener('change', saveA));
+    perBtn.forEach((el) => el.addEventListener('change', saveA));
+    ['#ffffff', '#c8ff00', '#ff1f1f', '#0a5cff', '#ffd400', '#000000'].forEach((x) => {
+      const d = document.createElement('div'); d.className = 'sw'; d.style.background = x; d.title = x;
+      d.onclick = () => { $('anColor').value = x; $('anColor').dispatchEvent(new Event('input', { bubbles: true })); saveA(); };
+      $('anSw').appendChild(d);
+    });
+    const msg = (m, k) => { $('anStatus').textContent = m; $('anStatus').className = k || ''; };
+    if (!IS_AE) { prAnim(); return; }
+    let busy = false;
+    const find = (a) => root.querySelector('.animBtn[data-a="' + a + '"]');
+    const title = (a) => { const b = find(a); return b ? b.querySelector('b').textContent : a; };
+    function opts(a) {
+      const o = { color: $('anColor').value, dur: +$('anDur').value || 15, width: +$('anW').value || 1, stagger: +$('anStag').value || 0, seed: 1 + Math.floor(Math.random() * 1000000) };
+      const b = a && find(a);
+      if (b) cell(b).querySelectorAll('[data-o]').forEach((el) => { o[el.dataset.o] = el.value; });
+      return o;
+    }
+    // Premiere no tiene capas: las entradas son fotogramas clave sobre el clip, y los trazos y elementos son plantillas en una pista de arriba
+    function prAnim() {
+      const TXT = { select: 10, boxes: 11, cutout: 4 }; // necesitan medir las letras: van como título con la plantilla de subtítulos
+      $('anNoAe').style.display = ''; $('anNoAe').textContent = 'En Premiere: las entradas animan el clip elegido (texto, imagen o video). Trazos y elementos van en una pista de arriba. Selector, Caja y Recorte insertan un título: cambia su texto en Gráfico esencial.';
+      // Arcos suelto depende de la capa elegida (solo After Effects): en Premiere va como transición
+      { const r = root.querySelector('.animBtn[data-a=arcs]').closest('.anCell').querySelector('[data-o=role]'); [...r.options].forEach((x) => { if (x.value !== 'trans') x.remove(); }); r.value = 'trans'; }
+      ['anVar', 'anAdjBtn'].forEach((i) => { $(i).style.display = 'none'; });
+      const lockIt = (b) => { root.style.cursor = b ? 'wait' : ''; };
+      root.querySelectorAll('.animBtn').forEach((b) => { b.onclick = async () => {
+        const a = b.dataset.a, o = { color: hexRGB($('anColor').value), dur: +$('anDur').value || 15, stagger: +$('anStag').value || 0 };
+        b.closest('.anCell').querySelectorAll('[data-o]').forEach((el) => { o[el.dataset.o] = el.value; });
+        o.dir0 = extPath().replace(/\\/g, '/') + '/templates';
+        msg('…'); lockIt(true);
+        let r;
+        try { r = TXT[a] ? await prTitle(a, TXT[a], o) : String(await evalJsx('pr_anim(' + lit(a) + ',' + lit(o) + ')')); } finally { lockIt(false); }
+        if (r.indexOf('ok:') === 0) { root.querySelectorAll('.animBtn').forEach((x) => x.classList.toggle('last', x === b)); $('anLast').textContent = b.querySelector('b').textContent; msg('Listo.', 'ok'); } else msg(r.replace(/^err:/, ''), 'err');
+      }; });
+      async function prTitle(a, st, o) {
+        const i = JSON.parse(await evalJsx('sb_info()')); if (!i.ok) return 'err:' + i.err;
+        const t0 = Number(i.playhead), tb = Number(i.timebase), p = styleParams(), set = (k, v) => { const n = p.nums.find((x) => x[0] === k); if (n) n[1] = v; };
+        set(P.dis, a === 'cutout' ? 4 : 1); if (a !== 'cutout') set(NUMS.estilo, st); else { set(NUMS.junta, +o.join || 100); set(NUMS.esc, 180); }
+        set(NUMS.posY, 50); p.colors.forEach((c) => { if (c[0] === COLS.colCaja) c[1] = o.color; });
+        const mogrt = extPath().replace(/\\/g, '\\') + '\\templates\\Subtitulos Bold ' + (i.w < i.h ? 'Vertical' : 'Horizontal') + '.mogrt', track = await evalJsx('String(pr_free(app.project.activeSequence,' + t0 / 254016000000 + ',' + (t0 / 254016000000 + 4) + ',1))');
+        return String(await evalJsx('sb_insert(' + lit({ mogrt, track: +track, p, items: [{ s: String(t0), e: String(t0 + tb * Math.round(4 * 254016000000 / tb)), t: a === 'cutout' ? 'Tu *texto*' : 'Tu texto', tm: '0;0.4', em: [] }] }) + ')'));
+      }
+      const help1 = $('anHelp').textContent;
+      root.querySelectorAll('.animBtn').forEach((b) => { b.addEventListener('mouseenter', () => { $('anHelp').textContent = b.querySelector('b').textContent + ': ' + b.dataset.h; }); b.addEventListener('mouseleave', () => { $('anHelp').textContent = help1; }); });
+      $('anDel').onclick = async () => { const r = String(await evalJsx('pr_unanim()')); if (r.indexOf('ok:') === 0) msg('Animación quitada.', 'ok'); else msg(r.replace(/^err:/, ''), 'err'); };
+    }
+    async function call(code, done) {
+      if (busy) return;
+      busy = true; root.style.cursor = 'wait';
+      try {
+        const r = String(await evalJsx(code));
+        if (r.indexOf('ok:') === 0) done(r.slice(3));
+        else msg(r.replace(/^err:/, '') || 'No se pudo aplicar.', 'err');
+      } finally { busy = false; root.style.cursor = ''; }
+    }
+    function lastIs(a) { root.querySelectorAll('.animBtn').forEach((b) => b.classList.toggle('last', b.dataset.a === a)); $('anLast').textContent = title(a); }
+    root.querySelectorAll('.animBtn').forEach((b) => { b.onclick = () => { const a = b.dataset.a; msg('…'); call('cpt_run(' + lit(a) + ',' + lit(opts(a)) + ')', () => { lastIs(a); msg('Listo. Variante da otra versión; Ajustar cambia velocidad, escala y color.', 'ok'); loadAdj(); }); }; });
+    // la variante usa las opciones del botón con el que se hizo
+    $('anVar').onclick = () => call('cpt_whatIs()', (a) => { msg('…'); setTimeout(() => call('cpt_variant(' + lit(opts(a)) + ')', (n) => { lastIs(n); msg('Listo. Pulsa Variante para otra versión.', 'ok'); loadAdj(); }), 0); });
+    // qué hace cada botón
+    const help0 = $('anHelp').textContent;
+    root.querySelectorAll('.animBtn').forEach((b) => {
+      const on = () => { $('anHelp').textContent = b.querySelector('b').textContent + ': ' + b.dataset.h; };
+      b.addEventListener('mouseenter', on); b.addEventListener('focus', on);
+      b.addEventListener('mouseleave', () => { $('anHelp').textContent = help0; });
+    });
+    // ajustar (opcional): cambia lo ya hecho sin cambiar su forma
+    const adj = (k) => root.querySelector('[data-j="' + k + '"]'), num = (k) => root.querySelector('[data-n="' + k + '"]');
+    function loadAdj() {
+      if ($('anAdj').style.display === 'none') return;
+      evalJsx('cpt_info()').then((r) => {
+        r = String(r);
+        if (r.indexOf('ok:') !== 0) { msg(r.replace(/^err:/, ''), 'err'); return; }
+        const v = r.slice(3).split('|'); lastIs(v[0]);
+        ['speed', 'scale', 'width'].forEach((k, i) => { adj(k).value = v[i + 1]; num(k).value = v[i + 1]; });
+        adj('color').value = v[4];
+      });
+    }
+    $('anAdjBtn').onclick = () => { const b = $('anAdj'); b.style.display = b.style.display === 'none' ? '' : 'none'; $('anAdjBtn').classList.toggle('primary', b.style.display !== 'none'); loadAdj(); };
+    const applyAdj = (k, v) => { const o = {}; o[k] = v; msg('…'); call('cpt_adjust(' + lit(o) + ')', (n) => { lastIs(n); msg('Ajustado.', 'ok'); }); };
+    ['speed', 'scale', 'width'].forEach((k) => {
+      adj(k).oninput = () => { num(k).value = adj(k).value; };
+      adj(k).onchange = () => applyAdj(k, +adj(k).value);
+      num(k).onchange = () => { adj(k).value = num(k).value; applyAdj(k, +num(k).value); };
+    });
+    adj('color').onchange = () => applyAdj('color', adj('color').value);
+    $('anDel').onclick = () => call('cpt_remove()', () => msg('Animación quitada.', 'ok'));
+  })();
 
   if (IS_AE) {
     $('btnWhisper').textContent = 'Transcribir composición';
@@ -732,6 +1023,30 @@
     render(); status('');
   };
 
+  // ---------- guardar la transcripción (Bloc de notas): una oración por línea con su código de tiempo,
+  //            en el formato de capítulos de YouTube ([01:23] o [1:02:03]) ----------
+  $('btnTxtOut').onclick = () => {
+    if (!subs.length) { status('Primero transcribe o carga subtítulos.', 'err'); return; }
+    const tc = (sec) => { sec = Math.max(0, Math.floor(sec)); const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60; return (h ? h + ':' + String(m).padStart(2, '0') : String(m).padStart(2, '0')) + ':' + String(x).padStart(2, '0'); };
+    const lines = []; let cur = [], t0 = null;
+    subs.forEach((s) => {
+      const st = s.start.ms !== undefined ? s.start.ms / 1000 : s.start.sec + (s.start.f || 0) / 30;
+      const real = s.tokens.filter((x) => !x.emo), ws = s.wordStarts && s.wordStarts.length === real.length ? s.wordStarts : null;
+      real.forEach((t, i) => {
+        if (t0 === null) t0 = st + (ws ? ws[i] : 0);
+        cur.push(t.w);
+        if (/[.!?…]["»”')]*$/.test(t.w)) { lines.push('[' + tc(t0) + '] ' + cur.join(' ')); cur = []; t0 = null; }
+      });
+    });
+    if (cur.length) lines.push('[' + tc(t0) + '] ' + cur.join(' '));
+    const txt = lines.join('\r\n') + '\r\n';
+    const r = window.cep.fs.showSaveDialogEx('Guardar transcripción', '', ['txt'], 'Transcripcion.txt');
+    if (!r || !r.data) return;
+    let f = r.data; if (!/\.txt$/i.test(f)) f += '.txt';
+    const w = window.cep.fs.writeFile(f, '﻿' + txt, window.cep.encoding.UTF8);
+    status(w.err ? 'No se pudo guardar (error ' + w.err + ').' : 'Transcripción guardada:\n' + f, w.err ? 'err' : 'ok');
+  };
+
   // ---------- parser ----------
   const RE_TC  = /(\d{1,2}):(\d{2}):(\d{2})[:;](\d{2})\s*(?:-->|–|-)\s*(\d{1,2}):(\d{2}):(\d{2})[:;](\d{2})/;
   const RE_SRT = /(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})\s*-->\s*(\d{1,2}):(\d{2}):(\d{2})[,.](\d{1,3})/;
@@ -807,7 +1122,7 @@
     for (let i = a; i <= b; i++) t[i].b = true;
   }
   function applyRule(s) {
-    const rule = $('rule').value, t = s.tokens;
+    const rule = $('rule').value, t = s.tokens.filter((x) => !x.emo); // los emojis no cuentan como palabras
     t.forEach((x) => { x.b = false; });
     if (rule === 'phrase') pickPhrase(t, 3);
     else if (rule === 'keyword') pickPhrase(t, 1);
@@ -824,6 +1139,158 @@
   $('btnRule').onclick = () => { applyRuleAll(); render(); save(); };
   $('caps').onchange = () => { render(); save(); };
 
+  // ---------- emojis (Microsoft Fluent 3D incluido + los propios del usuario) ----------
+  const fileUrl = (p) => 'file:///' + encodeURI(p.replace(/\\/g, '/').replace(/^\/+/, '')).replace(/#/g, '%23').replace(/\?/g, '%3F').replace(/'/g, '%27');
+  let emoSub = null, emoBusy = false;
+  const eDir = (d) => nodeRequire('path').join(wBase(), d);
+  function ownList() {
+    const fs = nodeRequire('fs'), path = nodeRequire('path'), out = [];
+    [localStorage.getItem('sb_emoDir') || '', eDir('emoji-propios')].forEach((d) => {
+      if (!d) return;
+      try { fs.readdirSync(d).filter((n) => /\.(png|jpe?g)$/i.test(n)).slice(0, 6000).forEach((n) => out.push({ f: path.join(d, n), n: n.replace(/\.[^.]+$/, '') })); } catch (e) {}
+    });
+    return out;
+  }
+  // 1f525, u1f525, emoji_u1f525, fire_1f525... -> 1f525 (sin fe0f)
+  const emoCode = (n) => { const m = n.toLowerCase().match(/(?:^|[^0-9a-z]|u)((?:[0-9a-f]{4,5}|[23][0-9a-f]|a9|ae)(?:[-_](?:[0-9a-f]{4,5}))*)$/); return m ? m[1].replace(/_/g, '-').split('-').filter((x) => x !== 'fe0f').join('-') : ''; };
+  let ownCache = null;
+  function emoItems(q) {
+    if (!ownCache) { ownCache = { list: ownList(), by: {} }; ownCache.list.forEach((o) => { o.c = emoCode(o.n); if (o.c) ownCache.by[o.c] = o.f; }); }
+    const E = window.CPT_EMOJI || { list: [] }, known = new Set(E.list.map((x) => x[0]));
+    const nq = q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(), hit = (t) => !nq || nq.split(/\s+/).every((p) => t.indexOf(p) >= 0);
+    const own = ownCache.list.filter((o) => !known.has(o.c) && hit(o.n.toLowerCase())).map((o) => ({ g: o.n, name: o.n, own: o.f }));
+    const std = E.list.filter((x) => hit(x[3])).map((x) => ({ g: x[1], name: x[2], code: x[0], path: x[4], size: x[5], inc: x[6], own: ownCache.by[x[0]] }));
+    if (nq) std.sort((a, b) => (b.name.toLowerCase().normalize('NFD').indexOf(nq) === 0) - (a.name.toLowerCase().normalize('NFD').indexOf(nq) === 0));
+    return own.concat(std);
+  }
+  // archivo definitivo: se copia a una carpeta fija del equipo para que el proyecto no pierda la imagen
+  async function emoFile(it) {
+    if (it.own) return it.own;
+    const fs = nodeRequire('fs'), path = nodeRequire('path'), dst = path.join(eDir('emoji'), it.code + '.png');
+    const good = (f) => { try { const b = fs.readFileSync(f); return b.length === it.size && b[0] === 0x89 && b[1] === 0x50; } catch (e) { return false; } };
+    if (good(dst)) return dst;
+    fs.mkdirSync(eDir('emoji'), { recursive: true });
+    if (it.inc) fs.writeFileSync(dst, fs.readFileSync(path.join(extPath(), 'emoji', it.code + '.png')));
+    else { $('emoMsg').textContent = 'Descargando ' + it.name + '…'; wCancel = false; await wDownload(window.CPT_EMOJI.base + encodeURI(it.path), dst); }
+    if (!good(dst)) { try { fs.unlinkSync(dst); } catch (e) {} throw new Error('No se pudo obtener ese emoji. Revisa tu internet.'); }
+    return dst;
+  }
+  // favoritos: se fijan con la estrella y salen siempre primero
+  const emoKey = (it) => it.code || it.own;
+  const favs = () => { try { return JSON.parse(localStorage.getItem('sb_emoFav') || '[]'); } catch (e) { return []; } };
+  function drawEmoji() {
+    const g = $('emoGrid'), q = $('emoQ').value, all = emoItems(q), F = favs(); g.textContent = '';
+    const one = (it) => {
+      const b = document.createElement('button'), st = document.createElement('span'), on = F.includes(emoKey(it)); b.title = it.name;
+      if (it.own || it.inc) { const im = document.createElement('img'); im.src = it.own ? fileUrl(it.own) : 'emoji/' + it.code + '.png'; im.loading = 'lazy'; b.appendChild(im); } else b.appendChild(document.createTextNode(it.g));
+      st.className = 'st' + (on ? ' on' : ''); st.textContent = '★'; st.title = on ? 'Quitar de favoritos' : 'Fijar en favoritos';
+      st.onclick = (e) => { e.stopPropagation(); const k = emoKey(it); localStorage.setItem('sb_emoFav', JSON.stringify(on ? F.filter((x) => x !== k) : [k].concat(F).slice(0, 60))); drawEmoji(); };
+      b.appendChild(st);
+      b.onclick = () => addEmoji(it);
+      g.appendChild(b);
+    };
+    const head = (t) => { const d = document.createElement('div'); d.className = 'emoT'; d.textContent = t; g.appendChild(d); };
+    const fav = F.map((k) => all.find((it) => emoKey(it) === k)).filter(Boolean);
+    if (fav.length) { head('★ Favoritos'); fav.forEach(one); head('Todos'); }
+    all.filter((it) => !F.includes(emoKey(it))).slice(0, 180).forEach(one);
+    $('emoDirX').style.display = localStorage.getItem('sb_emoDir') ? '' : 'none';
+  }
+  async function addEmoji(it) {
+    if (!emoSub || emoBusy) return;
+    const s = emoSub, mode = $('emoMode').value, why = emoFull(s, mode);
+    if (why) { $('emoMsg').textContent = why; return; }
+    emoBusy = true;
+    try {
+      const e = { f: await emoFile(it), g: it.own && !it.code ? '' : it.g, s: mode === 'line' ? 100 : 160 };
+      const k = Math.min(+$('emoPos').value, s.tokens.length);
+      emoPut(s, e, mode, k);
+      pvIndex = Math.max(0, subs.indexOf(s));
+      render(); if (emoSub === s) openEmoji(s, mode === 'line' ? k + 1 : undefined); $('emoMsg').textContent = '';
+    } catch (er) { $('emoMsg').textContent = er.message || String(er); } finally { emoBusy = false; }
+  }
+  function emoFull(s, mode) {
+    if (mode !== 'line') return (s.emos || []).length >= 4 ? 'Máximo 4 emojis fuera de la línea por subtítulo.' : '';
+    if (!emoOk()) return 'El estilo Recorte no lleva emojis en la línea. Ponlo arriba o libre.';
+    return s.tokens.filter((t) => t.emo).length >= 2 ? 'Máximo 2 emojis en la línea por subtítulo.' : '';
+  }
+  function emoPut(s, e, mode, k) {
+    const v = effVals();
+    e.mode = mode;
+    if (mode === 'line') { s.tokens.splice(k === undefined ? s.tokens.length : k, 0, { w: e.g, b: false, emo: e }); return; }
+    s.emos = s.emos || [];
+    if (mode === 'top') { e.x = s.emos.filter((o) => o.mode === 'top').length * 16; e.y = 0; }
+    else { e.x = Math.round(+v.posX) || 50; e.y = Math.max(8, Math.round((+v.posY || 60) - 14)); }
+    s.emos.push(e);
+  }
+  function emoDrop(s, e) {
+    const i = s.tokens.findIndex((t) => t.emo === e); if (i >= 0) s.tokens.splice(i, 1);
+    s.emos = (s.emos || []).filter((o) => o !== e);
+  }
+  // emojis que ya tiene el subtítulo: dónde van, posición y tamaño
+  function drawEmoList(s) {
+    const box = $('emoList'); box.textContent = '';
+    s.tokens.filter((t) => t.emo).map((t) => t.emo).concat(s.emos || []).forEach((e) => {
+      const d = document.createElement('div'); d.className = 'emoIt';
+      const im = document.createElement('img'); im.src = fileUrl(e.f); d.appendChild(im);
+      const m = document.createElement('select'); m.innerHTML = $('emoMode').innerHTML; m.value = e.mode;
+      m.onchange = () => { const at = s.tokens.findIndex((t) => t.emo === e); emoDrop(s, e); const why = emoFull(s, m.value); emoPut(s, e, why ? (at >= 0 ? 'line' : 'free') : m.value, why && at >= 0 ? at : undefined); render(); openEmoji(s); $('emoMsg').textContent = why; };
+      d.appendChild(m);
+      const sl = (txt, key, min, max) => {
+        const l = document.createElement('label'), r = document.createElement('input'), n = document.createElement('input'), t = document.createElement('span');
+        t.textContent = txt; r.type = 'range'; n.type = 'number'; n.style.width = '52px';
+        [r, n].forEach((x) => { x.min = min; x.max = max; x.step = 1; x.value = e[key]; });
+        r.oninput = () => { e[key] = +r.value; n.value = r.value; queuePv(); }; n.oninput = () => { e[key] = +n.value || 0; r.value = n.value; queuePv(); };
+        l.appendChild(t); l.appendChild(r); l.appendChild(n); d.appendChild(l);
+      };
+      if (e.mode === 'free') { sl('Horizontal %', 'x', 0, 100); sl('Vertical %', 'y', 0, 100); }
+      if (e.mode === 'top') { sl('Horizontal %', 'x', -50, 50); sl('Vertical %', 'y', -50, 50); }
+      sl('Tamaño %', 's', 30, 600);
+      const q = document.createElement('button'); q.textContent = 'Quitar'; q.onclick = () => { emoDrop(s, e); render(); openEmoji(s); }; d.appendChild(q);
+      box.appendChild(d);
+    });
+  }
+  function openEmoji(s, pos) {
+    const first = $('emoBox').style.display === 'none';
+    emoSub = s; $('emoBox').style.display = '';
+    const p = $('emoPos'); p.textContent = '';
+    const o0 = document.createElement('option'); o0.value = 0; o0.textContent = 'Al inicio'; p.appendChild(o0);
+    s.tokens.forEach((t, i) => { const o = document.createElement('option'); o.value = i + 1; o.textContent = 'Después de ' + (t.emo ? '(emoji)' : t.w); p.appendChild(o); });
+    p.value = pos === undefined ? s.tokens.length : pos;
+    $('emoPos').style.display = $('emoMode').value === 'line' ? '' : 'none';
+    drawEmoList(s); pvIndex = Math.max(0, subs.indexOf(s)); queuePv();
+    $('emoFor').textContent = s.tokens.filter((t) => !t.emo).map((t) => t.w).join(' ');
+    if (first) { ownCache = null; drawEmoji(); $('emoBox').scrollIntoView({ block: 'nearest' }); $('emoQ').focus(); }
+  }
+  $('emoClose').onclick = () => { $('emoBox').style.display = 'none'; emoSub = null; };
+  $('emoQ').oninput = drawEmoji;
+  $('emoMode').onchange = () => { if (emoSub) openEmoji(emoSub); };
+  $('emoWeb').onclick = () => openUrl('https://emojipedia.org/');
+  $('emoDir').onclick = () => {
+    const r = window.cep.fs.showOpenDialogEx(false, true, 'Carpeta con tus emojis', '');
+    if (r.err || !r.data || !r.data.length) return;
+    localStorage.setItem('sb_emoDir', decodeURI(r.data[0]).replace(/^file:\/{2,3}/, '')); ownCache = null; drawEmoji();
+    $('emoMsg').textContent = ownCache.list.length + ' imágenes propias.';
+  };
+  $('emoDirX').onclick = () => { localStorage.removeItem('sb_emoDir'); ownCache = null; drawEmoji(); };
+  document.addEventListener('paste', (e) => {
+    if (!emoSub || !e.clipboardData) return;
+    const it = [...e.clipboardData.items].find((x) => /^image\//.test(x.type)); if (!it) return;
+    e.preventDefault();
+    const im = new Image(), u = URL.createObjectURL(it.getAsFile());
+    im.onload = () => {
+      try {
+        const k = Math.min(1, 512 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        const fs = nodeRequire('fs'), path = nodeRequire('path'); fs.mkdirSync(eDir('emoji-propios'), { recursive: true });
+        const n = 'pegado ' + Date.now(), f = path.join(eDir('emoji-propios'), n + '.png');
+        fs.writeFileSync(f, c.toDataURL('image/png').split(',')[1], 'base64');
+        ownCache = null; drawEmoji(); addEmoji({ g: n, name: n, own: f });
+      } catch (er) { $('emoMsg').textContent = er.message; }
+      URL.revokeObjectURL(u);
+    };
+    im.src = u;
+  });
+
   // ---------- lista ----------
   const fmt = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   function tcLabel(t) {
@@ -839,13 +1306,27 @@
       const ws = document.createElement('div'); ws.className = 'words';
       s.tokens.forEach((t) => {
         const w = document.createElement('span');
+        if (t.emo) {
+          w.className = 'w emo'; w.title = 'Quitar emoji';
+          const im = document.createElement('img'); im.src = fileUrl(t.emo.f); im.alt = t.w; w.appendChild(im);
+          w.title = 'Ajustar emoji';
+          w.onclick = () => openEmoji(s);
+          ws.appendChild(w); return;
+        }
         w.className = 'w' + (t.b ? ' b' : '');
         w.textContent = caps ? t.w.toLocaleUpperCase('es') : t.w;
         w.onclick = () => { t.b = !t.b; w.classList.toggle('b', t.b); };
         ws.appendChild(w);
       });
-      row.appendChild(tc); row.appendChild(ws); list.appendChild(row);
+      (s.emos || []).forEach((e) => {
+        const w = document.createElement('span'), im = document.createElement('img'); w.className = 'w emo'; w.title = 'Ajustar emoji'; w.style.opacity = '.8';
+        im.src = fileUrl(e.f); w.appendChild(im); w.onclick = () => openEmoji(s); ws.appendChild(w);
+      });
+      row.appendChild(tc); row.appendChild(ws);
+      if (nodeRequire) { const e = document.createElement('button'); e.className = 'emoAdd'; e.innerHTML = '<img src="emoji/1f60a.png" alt=""><span>Emoji</span>'; e.title = 'Poner un emoji en esta línea'; e.onclick = () => openEmoji(s); row.appendChild(e); }
+      list.appendChild(row);
     });
+    $('emoTip').style.display = nodeRequire && subs.length ? '' : 'none';
     queuePv();
   }
   // "Resalte al centro": solo UNA palabra resaltada (la más larga de las marcadas)
@@ -853,14 +1334,34 @@
     if (dis === 1) return toks;
     const L = (w) => w.replace(/[^0-9a-záéíóúüñ]/gi, '').length;
     let best = -1;
-    toks.forEach((t, i) => { if (t.b && (best < 0 || L(t.w) >= L(toks[best].w))) best = i; });
+    toks.forEach((t, i) => { if (!t.emo && t.b && (best < 0 || L(t.w) >= L(toks[best].w))) best = i; });
     // sin ninguna marcada: se resalta la palabra más larga (siempre hay una grande en el centro)
     if (best < 0) toks.forEach((t, i) => { if (L(t.w) && (best < 0 || L(t.w) > L(toks[best].w))) best = i; });
-    return best < 0 ? toks : toks.map((t, i) => ({ w: t.w, b: i === best }));
+    return best < 0 ? toks : toks.map((t, i) => Object.assign({}, t, { b: i === best }));
+  }
+  // emojis: hasta 2 por subtítulo, solo en After Effects; el diseño Recorte no los lleva
+  const emoOk = () => dis !== 4;
+  function usedTokens(s) { let n = 0; return s.tokens.filter((t) => !t.emo || (emoOk() && ++n <= 2)); }
+  const emoFiles = (s) => IS_AE && nodeRequire ? usedTokens(s).filter((t) => t.emo).map((t) => t.emo).concat(s.emos || []).map((e) => ({ f: e.f.replace(/\\/g, '/'), mode: e.mode, x: e.x, y: e.y, s: e.s })) : [];
+  // Premiere: el emoji va como imagen en una pista de arriba; su lugar se mide en la vista previa
+  async function measureEmo(i, info) {
+    const s = subs[i], n = usedTokens(s).filter((t) => t.emo).length + (s.emos || []).length;
+    if (IS_AE || !n) return [];
+    pvIndex = i; pvFmt = info.w < info.h ? 'v' : 'h';
+    renderPreview();
+    try { await document.fonts.ready; } catch (e) {}
+    const stg = $('pvStage'), out = [];
+    stg.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    const imgs = [...stg.querySelectorAll('img')];
+    for (const im of imgs) try { await im.decode(); } catch (e) {}
+    const r0 = stg.getBoundingClientRect(), fl = usedTokens(s).filter((t) => t.emo).map((t) => t.emo).concat(s.emos || []);
+    imgs.forEach((im, k) => { const r = im.getBoundingClientRect(); out.push({ f: fl[k].f, px: (r.left + r.width / 2 - r0.left) / r0.width, py: (r.top + r.height / 2 - r0.top) / r0.height, h: r.height / r0.height * info.h, ih: im.naturalHeight || 256 }); });
+    return out;
   }
   function buildText(s) {
-    const caps = $('caps').checked, t = oneBold(s.tokens), out = [];
-    const W = (x) => caps ? x.w.toLocaleUpperCase('es') : x.w;
+    let ne = 0;
+    const caps = $('caps').checked, t = oneBold(usedTokens(s)), out = [];
+    const W = (x) => x.emo ? String.fromCharCode(0xE000 + ne++) : caps ? x.w.toLocaleUpperCase('es') : x.w;
     for (let i = 0; i < t.length;) {
       if (t[i].b) { let j = i; while (j < t.length && t[j].b) j++; out.push('*' + t.slice(i, j).map(W).join(' ') + '*'); i = j; }
       else { out.push(W(t[i])); i++; }
@@ -869,12 +1370,16 @@
   }
   // Inicio de cada palabra (segundos desde el inicio del clip), repartido según el largo de la palabra.
   function wordTimes(s, durSec) {
-    const t = s.tokens;
-    if (s.wordStarts && s.wordStarts.length === t.length) return s.wordStarts.map((x) => x.toFixed(3)).join(';');
+    const r = realTimes(s, durSec); let k = 0; // el emoji no tiene tiempo propio ("x": el karaoke lo salta)
+    return usedTokens(s).map((t) => (t.emo ? 'x' : r[k++])).join(';');
+  }
+  function realTimes(s, durSec) {
+    const t = s.tokens.filter((x) => !x.emo);
+    if (s.wordStarts && s.wordStarts.length === t.length) return s.wordStarts.map((x) => x.toFixed(3));
     const weights = t.map((x) => x.w.length + 2), total = weights.reduce((a, b) => a + b, 0) || 1;
     const span = durSec * 0.9;
     let acc = 0;
-    return weights.map((w) => { const v = span * acc / total; acc += w; return v.toFixed(3); }).join(';');
+    return weights.map((w) => { const v = span * acc / total; acc += w; return v.toFixed(3); });
   }
 
   // ---------- secuencia ----------
@@ -920,7 +1425,7 @@
     return v;
   }
   function styleParams() {
-    const nums = [[P.dis, dis === 2 ? 3 : dis], [P.align, align]]; // el antiguo Tipográfico (2) pasa a Captionation (3)
+    const nums = [[P.dis, dis === 2 || false ? 3 : dis], [P.align, align]]; // el antiguo Tipográfico (2) pasa a Captionation (3)
     const v = effVals();
     Object.keys(NUMS).forEach((id) => nums.push([NUMS[id], v[id]]));
     const colors = Object.keys(COLS).map((id) => [COLS[id], hexRGB($(id).value)]);
@@ -950,8 +1455,9 @@
     const frames = (t) => t.ms !== undefined ? Math.round(t.ms / 1000 * fps) : t.sec * nominal + t.f;
     const items = subs.map((s) => {
       const f0 = frames(s.start), f1 = frames(s.end);
-      return { s: String(offset + f0 * tb), e: String(offset + f1 * tb), t: buildText(s), tm: wordTimes(s, (f1 - f0) / fps) };
+      return { s: String(offset + f0 * tb), e: String(offset + f1 * tb), t: buildText(s), tm: wordTimes(s, (f1 - f0) / fps), em: emoFiles(s) };
     });
+    if (!IS_AE) for (let i = 0; i < subs.length; i++) items[i].em = await measureEmo(i, info);
     const p = styleParams();
     let done = 0, fontFail = 0; const errs = [];
     const CHUNK = 6;
@@ -1017,10 +1523,11 @@
     const v = effVals(V), caps = $('caps').checked;
     const size = v.tam, esc0 = Math.max(10, v.esc) / 100;
     const sub = subs[pvIndex] || subs[0];
-    const all = oneBold(sub ? sub.tokens : SAMPLE).map((t, i) => ({ i, w: caps ? t.w.toLocaleUpperCase('es') : t.w, b: !!t.b }));
+    const all = oneBold(sub ? usedTokens(sub) : SAMPLE).map((t, i) => ({ i, emo: t.emo, w: caps ? t.w.toLocaleUpperCase('es') : t.w, b: !!t.b }));
     const kar = +$('kar').value, act = all.length > 1 ? 1 : 0;
     const he = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
     const span = (t, sz) => {
+      if (t.emo) return '<img src="' + fileUrl(t.emo.f) + '" style="height:' + sz * 1.1 * t.emo.s / 100 + 'px;vertical-align:-' + sz * 0.18 + 'px">';
       let s = 'font-family:' + (t.b ? 'pvBold' : 'pvReg') + ',Segoe UI;font-size:' + sz + 'px;color:' + $(t.b ? 'colBold' : 'colReg').value + ';';
       if (kar && t.i === act) {
         s += 'color:' + $('colAct').value + ';';
@@ -1046,20 +1553,53 @@
     const bS = all.findIndex((t) => t.b); let bE = -1; all.forEach((t, i) => { if (t.b) bE = i; });
     {
       // Captionation: antes / resaltado solo / después (máx. 3 renglones)
-      const lines = (dis !== 1 && bS >= 0)
+      const rec = dis === 4 && bS > 0;
+      const lines = rec ? [all.slice(0, bS), all.slice(bS).map((t) => Object.assign({}, t, { b: true }))]
+        : (dis !== 1 && bS >= 0)
         ? [all.slice(0, bS), all.slice(bS, bE + 1), all.slice(bE + 1)].filter((l) => l.length)
         : balLines(all, all.map((t) => t.w.length * (t.b ? esc0 : 1)), Math.max(5, v.cpl));
       let escU = esc0;
-      if (dis !== 1 && bS >= 0) { const lim = W * 0.86 / (Math.max(1, all[bS].w.length) * size * 0.62); if (escU > lim) escU = Math.max(1, lim); }
+      if (dis !== 1 && bS >= 0 && !rec) { const lim = W * 0.86 / (Math.max(1, all[bS].w.length) * size * 0.62); if (escU > lim) escU = Math.max(1, lim); }
       const ta = align === 1 ? 'left' : (align === 3 ? 'right' : 'center');
       const capt = dis !== 1 && bS >= 0;
-      const body = capt
+      const bgPv = 'rgba(82,96,104,1)';
+      const body = rec
+        ? '<div style="line-height:1">' + lineHtml(lines[0], size) + '</div><div style="position:relative;line-height:1;margin-top:' + (-size * (0.12 + 0.2 * (+v.junta || 0) / 100)) + 'px;-webkit-text-stroke:' + (size * 0.16) + 'px ' + bgPv + ';paint-order:stroke fill">' + lineHtml(lines[1], size * escU) + '</div>'
+        : capt
         ? lines.map((ln, i) => '<div style="line-height:1;margin-top:' + (i ? size * 0.22 : 0) + 'px">' + lineHtml(ln, size * escU) + '</div>').join('')
         : lines.map((ln) => lineHtml(ln, size * escU)).join('<br>');
       html += '<div class="pvBlk" style="' + pos + 'text-align:' + ta + ';line-height:1.2;' + fx + '">' + body + '</div>';
     }
+    const e9 = +$('estilo').value;
+    $('rowJunta').style.display = $('recHint').style.display = dis === 4 ? '' : 'none';
+    $('colHint').style.display = (e9 === 10 || e9 === 12 || e9 === 13 || e9 === 14) ? '' : 'none';
     stg.innerHTML = html;
+    if (sub && sub.emos) {
+      const bk = stg.querySelector('.pvBlk'), top = bk ? H * v.posY / 100 - bk.offsetHeight / 2 : H * v.posY / 100;
+      sub.emos.forEach((e) => {
+        const im = document.createElement('img'), hh = size * 1.12 * e.s / 100;
+        im.src = fileUrl(e.f);
+        const x = e.mode === 'free' ? W * e.x / 100 : W * v.posX / 100 + W * e.x / 100, y = e.mode === 'free' ? H * e.y / 100 : top - size * (0.2 + 0.56 * e.s / 100) + H * e.y / 100;
+        im.style.cssText = 'position:absolute;transform:translate(-50%,-50%);height:' + hh + 'px;left:' + x + 'px;top:' + y + 'px';
+        stg.appendChild(im);
+      });
+    }
+    pvEnter(e9);
     $('pvInfo').textContent = 'Vista previa · ' + (sub ? 'subtítulo ' + (subs.indexOf(sub) + 1) + ' de ' + subs.length + ' (clic en la lista para cambiar)' : 'texto de ejemplo');
+  }
+  // muestra la entrada elegida en la vista previa (aproximada)
+  let pvLastE = 0;
+  function pvEnter(e) {
+    if (e === pvLastE || e < 8) { pvLastE = e; return; }
+    pvLastE = e;
+    const b = $('pvStage').querySelector('.pvBlk'); if (!b || !b.animate) return;
+    const c0 = 'inset(-30% 100% -30% -5%)', c1 = 'inset(-30% -5% -30% -5%)';
+    if (e === 9) b.animate([{ clipPath: c0 }, { clipPath: c1 }], { duration: 900 });
+    else if (e === 10) b.animate([{ clipPath: c0, outline: '4px solid ' + $('colCaja').value }, { clipPath: c1, outline: '4px solid ' + $('colCaja').value, offset: 0.8 }, { clipPath: c1, outline: '4px solid transparent' }], { duration: 1300, easing: 'ease-in-out' });
+    else if (e === 12) { const c = $('colCaja').value; b.animate([{ opacity: 0, filter: 'blur(14px)' }, { opacity: 1, filter: 'drop-shadow(0 0 30px ' + c + ') drop-shadow(0 0 60px ' + c + ')', offset: 0.35 }, { opacity: 1, filter: 'drop-shadow(0 0 30px ' + c + ') drop-shadow(0 0 60px ' + c + ')', offset: 0.6 }, { opacity: 1, filter: 'none' }], { duration: 1100 }); }
+    else if (e === 14) b.animate([{ opacity: 0, filter: 'blur(3px)' }, { opacity: 0.5, filter: 'blur(1px)' }, { opacity: 1, filter: 'none' }], { duration: 600, easing: 'steps(6)' });
+    else if (e === 13) b.querySelectorAll('span').forEach((w, i) => w.animate([0, 1, 0, 0.3, 1, 0, 1].map((o) => ({ opacity: o, easing: 'steps(1)' })), { duration: 420, delay: i * 90, fill: 'backwards' }));
+    else b.querySelectorAll('span').forEach((w, i) => { if (e === 8) w.style.display = 'inline-block'; w.animate(e === 8 ? [{ opacity: 0, transform: 'scale(1,2.3)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0 }, { opacity: 1, background: $('colReg').value, offset: 0.2 }, { opacity: 1, background: $('colReg').value, offset: 0.6 }, { opacity: 0, offset: 0.61 }, { opacity: 1, offset: 0.8 }], { duration: 350, delay: i * 180, fill: 'backwards' }); });
   }
   document.querySelectorAll('#pvFmt button').forEach((b) => { b.onclick = () => { pvFmt = b.dataset.f; queuePv(); }; });
   function pvEvent(e) {
@@ -1215,7 +1755,7 @@
     return d[a.length][b.length];
   }
   function wFixVocab(words, vocab) {
-    const list = vocab.split(',').map((x) => x.trim()).filter((x) => x && !/s/.test(x));
+    const list = vocab.split(',').map((x) => x.trim()).filter((x) => x && !/\s/.test(x));
     words.forEach((w) => {
       const m = w.t.match(/^([¿¡"'(«]*)(.*?)([.,;:!?…"')»]*)$/);
       if (!m || !m[2]) return;
@@ -1318,6 +1858,414 @@
       $('btnWhisper').disabled = false; $('btnWhisperStop').style.display = 'none';
     }
   };
+
+  // =================== Pestaña Clips: mejores momentos (After Effects) ===================
+  // IA opcional: 1) Ollama si ya está; 2) descarga opcional (motor + modelo) con aviso; sin IA hay modo automático.
+  const L_ENGINE = { url: 'https://github.com/ggml-org/llama.cpp/releases/download/b12966/llama-b12966-bin-win-vulkan-x64.zip', size: 38595223, sha: '5803fbd79b68de51b2ad75fa86002807c1d2112c43bba9fe3d4460a0afcbe5ff' };
+  const L_MODEL = { url: 'https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf', file: 'Qwen3-4B-Q4_K_M.gguf', size: 2497280256, sha: '7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5' };
+  (function clipsTab() {
+    const KEY = 'sb_clips', ids = ['clMode', 'clAsk', 'clMin', 'clMax', 'clN', 'clFmt', 'clSil', 'clType', 'clHook', 'clCtx', 'clClose', 'clAll'];
+    $('clHook').value = 'auto'; $('clCtx').value = 'auto';
+    const isChk = (i) => $(i).type === 'checkbox';
+    try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); ids.forEach((i) => { if (s[i] !== undefined) { if (isChk(i)) $(i).checked = s[i]; else $(i).value = s[i]; } }); } catch (e) {}
+    const saveC = () => { const s = {}; ids.forEach((i) => { s[i] = isChk(i) ? $(i).checked : $(i).value; }); try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} };
+    ids.forEach((i) => $(i).addEventListener('change', saveC));
+    const TYPE_HINT = { libre: 'Los mejores momentos, sin estructura fija.', historia: 'Gancho, inicio, desarrollo y cierre del mismo relato.', directo: 'Momentos espontáneos seguidos: reacciones, bromas, respuestas.', grano: 'Arranca con la frase fuerte y termina al decirla. Conviene 10 a 30 s.', tutorial: 'Qué se logra, los pasos en orden y el resultado.' };
+    const typeHint = () => { $('clTypeHint').textContent = TYPE_HINT[$('clType').value]; };
+    $('clType').addEventListener('change', () => { const t = CPTClips.TYPES[$('clType').value]; $('clHook').value = t.hook; $('clCtx').value = t.ctx; $('clClose').value = t.close; const d = { historia: [30, 90], directo: [20, 60], grano: [8, 25], tutorial: [20, 60] }[$('clType').value]; if (d) { $('clMin').value = d[0]; $('clMax').value = d[1]; } typeHint(); saveC(); });
+    typeHint();
+    const opts = () => ({ hook: $('clHook').value, ctx: $('clCtx').value, close: $('clClose').value });
+    const msg = (m, k) => { $('clStatus').textContent = m; $('clStatus').className = k || ''; };
+    const info = (m, p) => { $('clInfo').textContent = m; if (p !== undefined) $('clBar').style.width = Math.max(0, Math.min(100, p)) + '%'; };
+    if (!nodeRequire) {
+      $('clNoAe').style.display = '';
+      $('tabClips').querySelectorAll('details').forEach((el) => { el.style.opacity = '.45'; el.style.pointerEvents = 'none'; });
+      return;
+    }
+    const fs = nodeRequire('fs'), os = nodeRequire('os'), path = nodeRequire('path'), http = nodeRequire('http'), cp = nodeRequire('child_process');
+    const hms = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+    let src = null, data = null, found = [], busy = false, stop = false, req = null, server = null;
+
+    // ---------- IA
+    function call(port, pth, body, ms) {
+      return new Promise((ok, no) => {
+        const b = body ? Buffer_(JSON.stringify(body)) : null;
+        req = http.request({ host: '127.0.0.1', port, path: pth, method: body ? 'POST' : 'GET', headers: b ? { 'Content-Type': 'application/json', 'Content-Length': b.length } : {} }, (r) => {
+          const d = []; r.on('data', (x) => d.push(x)); r.on('end', () => { const t = NBuffer.concat(d).toString('utf8'); if (r.statusCode === 200) ok(t); else no(new Error('La IA respondió ' + r.statusCode + ': ' + t.slice(0, 140))); });
+        });
+        req.setTimeout(ms || 600000, () => req.destroy(new Error('La IA tardó demasiado.')));
+        req.on('error', no);
+        if (b) req.write(b);
+        req.end();
+      });
+    }
+    const Buffer_ = (s) => NBuffer.from(s, 'utf8');
+    const localReady = () => fs.existsSync(path.join(wBase(), 'llama', 'llama-server.exe')) && (() => { try { return fs.statSync(path.join(wBase(), 'models', L_MODEL.file)).size === L_MODEL.size; } catch (e) { return false; } })();
+    async function ollama() {
+      try {
+        const m = JSON.parse(await call(11434, '/api/tags', null, 2500)).models.map((x) => x.name).filter((n) => !/embed|bge|minilm|cloud/i.test(n));
+        const pref = [/^qwen3(?!.*(0\.6|1\.7))/i, /^qwen2\.5:(7|14|32)/i, /^gemma3/i, /^llama3/i, /^mistral/i];
+        for (const p of pref) { const h = m.find((n) => p.test(n)); if (h) return h; }
+        return m[0] || '';
+      } catch (e) { return ''; }
+    }
+    async function refreshAi() {
+      const o = await ollama(), l = localReady(), s = $('clAi');
+      s.textContent = '';
+      const add = (v, t) => { const x = document.createElement('option'); x.value = v; x.textContent = t; s.appendChild(x); };
+      if (o) add('ollama|' + o, 'Ollama · ' + o);
+      if (l) add('local', 'IA de Captionation · Qwen3 4B');
+      if (!o && !l) add('', 'No hay IA en este equipo');
+      $('clGet').style.display = l ? 'none' : '';
+      $('clAiHint').textContent = o || l ? 'La IA corre en tu equipo: nada sale a internet.' : 'Sin IA puedes usar el modo Automático. Para escribir una indicación hace falta una IA local (opcional).';
+    }
+    const ONLY_AI = ['ask', 'ai'];
+    function syncMode() {
+      const m = $('clMode').value;
+      $('clAskRow').style.display = m === 'ask' ? '' : 'none';
+      $('clAiBox').style.display = ONLY_AI.includes(m) ? '' : 'none';
+      if (ONLY_AI.includes(m)) refreshAi();
+    }
+    $('clMode').addEventListener('change', syncMode);
+    $('clGet').onclick = async () => {
+      if (busy) return;
+      const gb = (L_MODEL.size / 1e9).toFixed(1).replace('.', ',');
+      if (!window.confirm('DESCARGA OPCIONAL\n\nPara que Captionation entienda indicaciones escritas se descargan a tu equipo:\n\n• Motor llama.cpp (' + mb(L_ENGINE.size) + ', licencia MIT, github.com/ggml-org)\n• Modelo Qwen3 4B (' + gb + ' GB, licencia Apache 2.0, huggingface.co/Qwen)\n\nSolo se hace una vez. Corre sin internet y sin costo. En equipos sin tarjeta gráfica será más lento.\nUna IA puede equivocarse: revisa los clips antes de publicarlos.\n\nSi no lo descargas, el modo Automático sigue funcionando.\n\n¿Descargar ahora?')) return;
+      lock(true); wCancel = false;
+      try { await getLocal(); info('IA lista.', 100); await refreshAi(); } catch (e) { info(e.message || String(e), 0); } finally { lock(false); }
+    };
+    async function getLocal() {
+      const base = wBase(), dir = path.join(base, 'llama'), exe = path.join(dir, 'llama-server.exe');
+      fs.mkdirSync(path.join(base, 'models'), { recursive: true });
+      const fetchOk = async (o, dst, txt) => {
+        const part = dst + '.part';
+        await wDownload(o.url, part, (g) => info(txt + ' ' + mb(g) + ' de ' + mb(o.size), g / o.size * 100));
+        info('Verificando la descarga…', 100);
+        if (fs.statSync(part).size !== o.size || await wSha256(part) !== o.sha) { try { fs.unlinkSync(part); } catch (e) {} throw new Error('La descarga no es válida (huella distinta). Intenta de nuevo.'); }
+        fs.renameSync(part, dst);
+      };
+      if (!fs.existsSync(exe)) {
+        const zip = path.join(base, 'llama.zip');
+        await fetchOk(L_ENGINE, zip, 'Descargando el motor…');
+        const q = (p) => "'" + p.replace(/'/g, "''") + "'";
+        await new Promise((ok, no) => cp.execFile('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', 'Expand-Archive -LiteralPath ' + q(zip) + ' -DestinationPath ' + q(dir) + ' -Force'], { windowsHide: true }, (e) => (e ? no(e) : ok())));
+        try { fs.unlinkSync(zip); } catch (e) {}
+        if (!fs.existsSync(exe)) throw new Error('No se pudo instalar el motor de IA.');
+      }
+      const mod = path.join(base, 'models', L_MODEL.file);
+      if (!localReady()) await fetchOk(L_MODEL, mod, 'Descargando el modelo…');
+    }
+    async function startLocal() {
+      const port = 21000 + Math.floor(Math.random() * 20000), dir = path.join(wBase(), 'llama');
+      server = cp.spawn(path.join(dir, 'llama-server.exe'), ['-m', path.join(wBase(), 'models', L_MODEL.file), '-c', '12288', '-ngl', '99', '--host', '127.0.0.1', '--port', String(port), '--parallel', '1'], { windowsHide: true, cwd: dir, stdio: 'ignore' });
+      let dead = false; server.on('exit', () => { dead = true; }); server.on('error', () => { dead = true; });
+      for (let i = 0; i < 180 && !dead && !stop; i++) { try { await call(port, '/health', null, 2000); return port; } catch (e) { await new Promise((r) => setTimeout(r, 700)); } }
+      throw new Error(stop ? 'Cancelado' : 'La IA no pudo arrancar en este equipo.');
+    }
+    let used = '';
+    // suelta el modelo: si no, Ollama se queda con casi toda la memoria de la tarjeta y After Effects no puede mostrar los clips
+    async function freeAi() {
+      endAi();
+      const m = used; if (!m) return; used = '';
+      try {
+        await call(11434, '/api/generate', { model: m, keep_alive: 0 }, 4000);
+        for (let i = 0; i < 12; i++) { if (!JSON.parse(await call(11434, '/api/ps', null, 2000)).models.some((x) => x.name === m)) break; await new Promise((r) => setTimeout(r, 250)); }
+      } catch (e) {}
+    }
+    function endAi() { try { if (server) server.kill(); } catch (e) {} server = null; }
+    window.addEventListener('unload', endAi);
+    async function makeChat() {
+      const v = $('clAi').value;
+      if (!v) throw new Error('No hay IA en este equipo. Usa el modo Automático o la descarga opcional.');
+      if (v.indexOf('ollama|') === 0) {
+        const model = v.slice(7); used = model;
+        return async (sys, user, schema) => {
+          const body = { model, stream: false, format: schema, keep_alive: '1m', options: { num_ctx: 8192, temperature: 0.2 }, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }] };
+          if (/qwen3|deepseek-r1|gpt-oss/i.test(model)) body.think = false;
+          return JSON.parse(await call(11434, '/api/chat', body)).message.content;
+        };
+      }
+      info('Arrancando la IA…', 10);
+      const port = await startLocal();
+      return async (sys, user, schema) => JSON.parse(await call(port, '/v1/chat/completions', { temperature: 0.2, chat_template_kwargs: { enable_thinking: false }, response_format: { type: 'json_schema', json_schema: { name: 'r', schema } }, messages: [{ role: 'system', content: sys }, { role: 'user', content: user }] })).choices[0].message.content;
+    }
+
+    // ---------- fuente y transcripción
+    const KIND = { layer: 'Capa: ', area: 'Área de trabajo: ', comp: 'Composición: ', item: 'Video: ' };
+    async function read() {
+      const r = JSON.parse(await evalJsx('clp_source()'));
+      if (!r.ok) { src = null; data = null; $('clSrc').textContent = '—'; throw new Error(r.err); }
+      src = r; data = null;
+      $('clSrc').textContent = KIND[r.kind] + r.name + ' · ' + hms(r.to - r.from);
+    }
+    async function transcribe() {
+      const total = src.to - src.from, print = String(await evalJsx('clp_print(' + lit(src) + ')'));
+      const cache = path.join(wBase(), 'cortes', 'clip-' + nodeRequire('crypto').createHash('sha1').update(print + '|' + $('wModel').value + $('wLang').value).digest('hex') + '.json');
+      try { const j = JSON.parse(fs.readFileSync(cache, 'utf8')); data = { words: j.words, db: Float32Array.from(j.db) }; return; } catch (e) {}
+      let wav = null, base = null, tick = 0;
+      try {
+        info('Preparando el motor de transcripción…', 0);
+        const exe = await wEnsureEngine(), model = await wEnsureModel($('wModel').value);
+        info(APP + ' saca el audio… (puede tardar un poco)', 3);
+        await new Promise((ok) => setTimeout(ok, 60));
+        const r = await evalJsx('clp_audio(' + lit(src) + ',' + lit(path.join(os.tmpdir(), 'sb_audio_' + Date.now() + '.wav')) + ')');
+        if (r.indexOf('ok:') !== 0) throw new Error(r.replace(/^err:/, ''));
+        wav = r.slice(3); base = wav.replace(/\.wav$/i, '');
+        if (stop) throw new Error('Cancelado');
+        const env = CPTCut.parseWav(new Uint8Array(fs.readFileSync(wav)));
+        const t0 = Date.now(); let pct = 0;
+        const show = () => info('Transcribiendo ' + hms(total) + ' de audio… ' + pct + '%' + (pct > 2 ? ' · faltan ~' + hms((Date.now() - t0) / 1000 * (100 - pct) / pct) : ''), pct);
+        tick = setInterval(show, 1000); show();
+        const lang = $('wLang').value, PR = { es: 'Hola, ¿cómo están? Hoy les cuento algo. Es muy fácil: primero esto, luego lo otro.', en: 'Hi, how are you? Today I have something to tell you. It is easy: first this, then that.', pt: 'Olá, como vocês estão? Hoje eu conto algo. É muito fácil: primeiro isto, depois aquilo.' };
+        const args = ['-m', model, '-f', wav, '-l', lang, '-ml', '1', '-sow', '-oj', '-of', base, '-pp', '-t', String(Math.max(2, Math.min(16, (os.cpus() || []).length || 4)))];
+        // el texto inicial solo le muestra que use puntuación
+        const vocab = $('wPrompt').value.trim(), pr = (PR[lang] || '') + (vocab ? ' ' + vocab + '.' : ''); if (pr) args.push('--prompt', pr);
+        await wRun(exe, args, (l) => { const m = l.match(/progress\s*=\s*(\d+)%/); if (m) pct = Math.max(pct, +m[1]); });
+        const words = [];
+        (JSON.parse(fs.readFileSync(base + '.json', 'utf8')).transcription || []).forEach((s) => {
+          const t = (s.text || '').trim(); if (!t || /^\[.*\]$|^\(.*\)$/.test(t)) return;
+          t.split(/\s+/).forEach((p) => words.push({ t: p, from: s.offsets.from, to: s.offsets.to }));
+        });
+        if (!words.length) throw new Error('No se detectó voz.');
+        if (vocab) wFixVocab(words, vocab);
+        data = { words, db: env.db };
+        try { fs.mkdirSync(path.dirname(cache), { recursive: true }); fs.writeFileSync(cache, JSON.stringify({ words, db: Array.from(env.db, (x) => Math.round(x * 10) / 10) })); } catch (e) {}
+      } finally { clearInterval(tick); [wav, base && base + '.json'].forEach((f) => { try { if (f) fs.unlinkSync(f); } catch (e) {} }); }
+    }
+    function lock(b) { busy = b; $('clGo').disabled = b; $('clBuild').disabled = b || !found.length; $('clStop').style.display = b ? '' : 'none'; }
+    $('clStop').onclick = () => { stop = true; wCancel = true; try { if (wProc) wProc.kill(); } catch (e) {} try { if (req) req.destroy(new Error('Cancelado')); } catch (e) {} endAi(); };
+    $('clRead').onclick = () => { if (!busy) read().then(() => msg('')).catch((e) => msg(e.message, 'err')); };
+    $('clGo').onclick = async () => {
+      if (busy) return;
+      saveC(); msg(''); stop = false; wCancel = false;
+      const mode = $('clMode').value, ask = mode === 'ask' ? $('clAsk').value.trim() : '';
+      if (mode === 'ask' && !ask) { msg('Escribe qué quieres buscar.', 'err'); return; }
+      const min = Math.max(3, +$('clMin').value || 20), max = Math.max(min + 2, +$('clMax').value || 60), n = Math.max(1, Math.min(30, +$('clN').value || 5));
+      lock(true); found = []; $('clList').textContent = '';
+      try {
+        if (ONLY_AI.includes(mode)) { await refreshAi(); if (!$('clAi').value) throw new Error('No hay IA en este equipo. Usa el modo Automático o la descarga opcional.'); }
+        await read();
+        await transcribe();
+        if (stop) throw new Error('Cancelado');
+        let chat = null;
+        if (mode === 'auto') found = CPTClips.auto(data.words, data.db, { min, max, n, type: $('clType').value });
+        else { chat = await makeChat(); found = await CPTClips.ai(data.words, data.db, { min, max, n, ask, type: $('clType').value }, chat, (k, t) => info('La IA lee el video… parte ' + (k + 1) + ' de ' + t, 15 + 80 * k / t)); }
+        const op = opts();
+        if (found.length && (op.hook !== 'no' || op.ctx !== 'no' || op.close !== 'no')) await CPTClips.story(data.words, data.db, found, op, chat, (k, t) => info('Buscando gancho y contexto… clip ' + (k + 1) + ' de ' + t, 95));
+        found.sort((x, y) => y.score - x.score).forEach((c) => { c.on = true; });
+        draw();
+        info('', 100);
+        msg(found.length ? found.length + ' momentos encontrados. Revisa y crea los clips.' : (ask ? 'No encontré nada sobre eso en el video.' : 'No encontré momentos. Baja la duración mínima.'), found.length ? 'ok' : 'err');
+      } catch (e) { info('', 0); msg(stop ? 'Cancelado.' : (e.message || String(e)), 'err'); } finally { if (used) info('Liberando la tarjeta gráfica…'); await freeAi(); info('', 100); lock(false); }
+    };
+    function draw() {
+      const box = $('clList'); box.textContent = '';
+      found.forEach((c) => {
+        const d = document.createElement('div'); d.className = 'cuIt' + (c.score < 0.6 ? ' warn' : '');
+        const h = document.createElement('div'); h.style.cssText = 'display:flex;gap:6px;align-items:center';
+        const k = document.createElement('input'); k.type = 'checkbox'; k.checked = c.on; k.onchange = () => { c.on = k.checked; };
+        const t = document.createElement('input'); t.type = 'text'; t.value = c.title; t.style.cssText = 'flex:1;min-width:0'; t.onchange = () => { c.title = t.value; };
+        const g = document.createElement('button'); g.textContent = 'Ir'; g.title = 'Lleva el cabezal a ese momento'; g.disabled = src.kind === 'item'; g.onclick = () => evalJsx('clp_goto(' + src.id + ',' + (src.from + c.s).toFixed(3) + ')');
+        h.appendChild(k); h.appendChild(t); h.appendChild(g);
+        const m = document.createElement('div'); m.className = 'said'; m.textContent = hms(src.from + c.s) + ' – ' + hms(src.from + c.e) + ' · ' + Math.round(c.e - c.s) + ' s · ' + Math.round(c.score * 100) + '%' + (c.reason ? ' · ' + c.reason : '');
+        const x = document.createElement('div'); x.className = 'said'; x.textContent = c.text.length > 220 ? c.text.slice(0, 220) + '…' : c.text;
+        d.appendChild(h); d.appendChild(m);
+        // partes: gancho y contexto se pueden quitar
+        const NAMES = { hook: 'Gancho', ctx: 'Contexto', close: 'Cierre' };
+        (c.parts || []).filter((p) => NAMES[p.kind]).forEach((p) => {
+          const l = document.createElement('label'), b = document.createElement('input'), t2 = document.createElement('span');
+          l.className = 'said'; l.style.cssText = 'display:flex;gap:6px;align-items:flex-start;color:var(--tx)';
+          b.type = 'checkbox'; b.checked = p.on; b.onchange = () => { p.on = b.checked; };
+          t2.textContent = NAMES[p.kind] + ' (' + hms(src.from + p.s) + '): “' + p.text + '”';
+          l.appendChild(b); l.appendChild(t2); d.appendChild(l);
+        });
+        // buscarlo solo en este clip
+        const bs = document.createElement('button'); bs.textContent = (c.parts || []).some((p) => NAMES[p.kind]) ? 'Buscar otra vez' : 'Buscar gancho y contexto'; bs.style.cssText = 'font-size:10px;padding:2px 7px;margin-top:4px';
+        bs.onclick = async () => {
+          if (busy) return; lock(true); stop = false; msg('Buscando…');
+          try { const o = { hook: 'yes', ctx: 'yes', close: $('clClose').value === 'no' ? 'no' : 'auto' }; await CPTClips.story(data.words, data.db, [c], o, $('clMode').value !== 'auto' ? await makeChat() : null); msg((c.parts || []).length > 1 ? 'Listo.' : 'No encontré un gancho ni un contexto que sirvan.', 'ok'); draw(); }
+          catch (e) { msg(e.message || String(e), 'err'); } finally { await freeAi(); lock(false); }
+        };
+        d.appendChild(x); d.appendChild(bs); box.appendChild(d);
+      });
+    }
+    $('clBuild').onclick = async () => {
+      const use = found.filter((c) => c.on);
+      if (busy || !use.length) { msg('Elige al menos un momento.', 'err'); return; }
+      lock(true); msg('Creando los clips en ' + APP + '…');
+      try {
+        await freeAi();
+        const dur = src.to - src.from, thr = CPTCut.threshold(data.db, 0, dur);
+        const clips = use.map((c) => {
+          const LABEL = { hook: 'gancho', ctx: 'contexto', body: '', close: 'cierre' }, ps = (c.parts || [{ kind: 'body', a: c.a, b: c.b, s: c.s, e: c.e, on: true }]).filter((p) => p.on || p.kind === 'body');
+          const parts = ps.map((p) => {
+            const prev = data.words[p.a - 1], next = data.words[p.b + 1];
+            let s = Math.max(0, p.s - 0.15), e = Math.min(dur, p.e + (p.kind === 'body' ? 0.3 : 0.18));
+            if (prev && s < prev.to / 1000) s = Math.min(p.s, Math.max(s, (prev.to / 1000 + p.s) / 2));
+            if (next && e > next.from / 1000) e = Math.max(p.e, (next.from / 1000 + p.e) / 2);
+            const pieces = $('clSil').checked ? CPTCut.speech(data.db, s, e, thr, 0.4).map((x) => [src.from + Math.max(s, x[0] - 0.1), src.from + Math.min(e, x[1] + 0.15)]) : [];
+            return { from: src.from + s, to: src.from + e, label: ps.length > 1 ? (LABEL[p.kind] || 'desarrollo') : '', pieces };
+          });
+          return { title: c.title, reason: c.reason, parts };
+        });
+        const r = String(await evalJsx('clp_build(' + lit({ src, clips, format: $('clFmt').value, all: $('clAll').checked }) + ')'));
+        if (r.indexOf('ok:') !== 0) throw new Error(r.replace(/^err:/, ''));
+        const [n, t, fol, flat] = r.slice(3).split('|');
+        msg('Listo: ' + n + ' clips (' + hms(+t) + ') en la carpeta "' + fol + '". Tu ' + (IS_AE ? 'composición' : 'secuencia') + ' original no cambió.' + (+flat < +n ? (IS_AE ? ' Algunos van anidados porque la composición tiene expresiones, 3D o capas enlazadas.' : ' Algunos van anidados porque la secuencia tiene varias pistas, efectos o velocidad cambiada.') : ''), 'ok');
+      } catch (e) { msg(e.message || String(e), 'err'); } finally { lock(false); }
+    };
+    syncMode(); lock(false);
+  })();
+
+  // =================== Pestaña Corte: guion + crudos (After Effects) ===================
+  (function cutTab() {
+    const CKEY = 'sb_cut', ids = ['cuMode', 'cuSil', 'cuIn', 'cuOut', 'cuHandle', 'cuScript'];
+    try { const s = JSON.parse(localStorage.getItem(CKEY) || '{}'); ids.forEach((i) => { if (s[i] !== undefined) $(i).value = s[i]; }); } catch (e) {}
+    const saveC = () => { const s = {}; ids.forEach((i) => { s[i] = $(i).value; }); try { localStorage.setItem(CKEY, JSON.stringify(s)); } catch (e) {} };
+    ids.forEach((i) => $(i).addEventListener('change', saveC));
+    const msg = (m, k) => { $('cuStatus').textContent = m; $('cuStatus').className = k || ''; };
+    const info = (m, p) => { $('cuInfo').textContent = m; if (p !== undefined) $('cuBar').style.width = Math.max(0, Math.min(100, p)) + '%'; };
+    if (!nodeRequire) {
+      $('cuNoAe').style.display = '';
+      $('tabCut').querySelectorAll('details').forEach((el) => { el.style.opacity = '.45'; el.style.pointerEvents = 'none'; });
+      return;
+    }
+    const fs = nodeRequire('fs'), os = nodeRequire('os'), path = nodeRequire('path');
+    let clips = [], data = null, res = null, lastPieces = null, lastComp = '';
+    const hms = (s) => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60); return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+
+    // la transcripción se guarda en el equipo: cambiar el guion no obliga a transcribir otra vez
+    const cacheDir = path.join(wBase(), 'cortes');
+    function cacheFile() {
+      const k = clips.map((c) => { let st = {}; try { st = fs.statSync(c.path); } catch (e) {} return [c.path, c.dur.toFixed(2), st.size || 0, st.mtimeMs || 0].join('|'); }).join('\n') + '\n' + $('wModel').value + $('wLang').value;
+      return path.join(cacheDir, nodeRequire('crypto').createHash('sha1').update(k).digest('hex') + '.json');
+    }
+    function setClips(list) { let t = 0; clips = list.map((c) => { const o = Object.assign({ start: t }, c); t += c.dur; return o; }); }
+    function loadCache() {
+      try {
+        const j = JSON.parse(fs.readFileSync(cacheFile(), 'utf8'));
+        data = { words: j.words, db: Float32Array.from(j.db), clips };
+        info('Transcripción lista: ' + data.words.length + ' palabras.', 100);
+        return true;
+      } catch (e) { data = null; return false; }
+    }
+    async function read() {
+      const r = JSON.parse(await evalJsx('cut_list()'));
+      if (!r.ok) { clips = []; data = null; $('cuClips').textContent = '—'; msg(r.err, 'err'); return false; }
+      setClips(r.clips); res = null; $('cuList').textContent = '';
+      $('cuClips').textContent = clips.length + (clips.length === 1 ? ' video · ' : ' videos · ') + hms(clips.reduce((a, c) => a + c.dur, 0)) + ' · ' + clips.map((c) => c.name).join(', ');
+      msg('');
+      if (!loadCache()) info('Falta transcribir estos crudos.', 0);
+      return true;
+    }
+    $('cuRead').onclick = () => { read().catch((e) => msg(e.message, 'err')); };
+
+    async function transcribe() {
+      let wav = null, base = null, tick = 0;
+      $('cuGo').disabled = true; $('cuStop').style.display = ''; wCancel = false; msg('');
+      const clean = () => [wav, base && base + '.json'].forEach((f) => { try { if (f) fs.unlinkSync(f); } catch (e) {} });
+      try {
+        if (!clips.length && !(await read())) return;
+        if (data) return;
+        const total = clips.reduce((a, c) => a + c.dur, 0);
+        info('Preparando el motor de transcripción…', 0);
+        const exe = await wEnsureEngine(), model = await wEnsureModel($('wModel').value);
+        info(APP + ' une el audio de los crudos… (puede tardar un poco)', 3);
+        await new Promise((ok) => setTimeout(ok, 60));
+        const r = await evalJsx('cut_audio(' + lit(clips.map((c) => c.id)) + ',' + lit(path.join(os.tmpdir(), 'sb_audio_' + Date.now() + '.wav')) + ')');
+        if (r.indexOf('ok:') !== 0) throw new Error(r.replace(/^err:/, ''));
+        wav = r.slice(3); base = wav.replace(/\.wav$/i, '');
+        if (wCancel) throw new Error('Cancelado');
+        const env = CPTCut.parseWav(new Uint8Array(fs.readFileSync(wav)));
+        const t0 = Date.now(); let pct = 0;
+        const show = () => info('Transcribiendo ' + hms(total) + ' de audio… ' + pct + '%' + (pct > 2 ? ' · faltan ~' + hms((Date.now() - t0) / 1000 * (100 - pct) / pct) : ''), pct);
+        tick = setInterval(show, 1000); show();
+        const th = Math.max(2, Math.min(16, (os.cpus() || []).length || 4));
+        // -mc 0: sin memoria de lo anterior, para que no se salte las tomas repetidas
+        const args = ['-m', model, '-f', wav, '-l', $('wLang').value, '-ml', '1', '-sow', '-mc', '0', '-oj', '-of', base, '-pp', '-t', String(th)];
+        const vocab = $('wPrompt').value.trim(); if (vocab) args.push('--prompt', 'En este video se menciona: ' + vocab + '.');
+        await wRun(exe, args, (l) => { const m = l.match(/progress\s*=\s*(\d+)%/); if (m) pct = Math.max(pct, +m[1]); });
+        const words = [];
+        (JSON.parse(fs.readFileSync(base + '.json', 'utf8')).transcription || []).forEach((s) => {
+          const t = (s.text || '').trim(); if (!t || /^\[.*\]$|^\(.*\)$/.test(t)) return;
+          t.split(/\s+/).forEach((p) => words.push({ t: p, from: s.offsets.from, to: s.offsets.to }));
+        });
+        if (!words.length) throw new Error('No se detectó voz en los crudos.');
+        if (vocab) wFixVocab(words, vocab);
+        data = { words, db: env.db, clips };
+        try { fs.mkdirSync(cacheDir, { recursive: true }); fs.writeFileSync(cacheFile(), JSON.stringify({ words, db: Array.from(env.db, (x) => Math.round(x * 10) / 10) })); } catch (e) {}
+        info('Transcripción lista: ' + words.length + ' palabras.', 100);
+      } catch (e) { info(e.message || String(e), 0); }
+      finally { clearInterval(tick); clean(); $('cuGo').disabled = false; $('cuStop').style.display = 'none'; }
+    }
+    $('cuGo').onclick = transcribe;
+    $('cuStop').onclick = () => { wCancel = true; if (wProc) { try { wProc.kill(); } catch (e) {} } };
+    $('cuLoad').onclick = () => {
+      const r = window.cep.fs.showOpenDialogEx(false, false, 'Guion', '', ['txt']);
+      if (r.err || !r.data || !r.data.length) return;
+      try { $('cuScript').value = fs.readFileSync(decodeURI(r.data[0]).replace(/^file:\/{2,3}/, ''), 'utf8').replace(/^\uFEFF/, ''); saveC(); } catch (e) { msg('No pude leer el archivo.', 'err'); }
+    };
+    const need = () => { if (!data) { msg('Primero transcribe los crudos.', 'err'); return false; } return true; };
+
+    $('cuMatch').onclick = () => {
+      if (!need()) return;
+      if (!$('cuScript').value.trim()) { msg('Pega el guion primero.', 'err'); return; }
+      saveC();
+      res = CPTCut.match($('cuScript').value, data);
+      renderTakes();
+      const miss = res.items.filter((i) => !i.takes.length).length, doubt = res.items.filter((i) => i.takes[i.chosen] && isDoubt(i.takes[i.chosen])).length;
+      msg(res.items.length + ' frases · ' + miss + ' sin encontrar · ' + doubt + ' dudosas', miss ? 'err' : 'ok');
+    };
+    const isDoubt = (t) => t.loose || t.score < 0.8;
+    function renderTakes() {
+      const box = $('cuList'); box.textContent = '';
+      res.items.forEach((it) => {
+        const d = document.createElement('div'), b = document.createElement('b'), said = document.createElement('div');
+        said.className = 'said'; b.textContent = (it.i + 1) + '. ' + it.text; d.appendChild(b); d.appendChild(said);
+        const paint = () => {
+          const t = it.takes[it.chosen];
+          d.className = 'cuIt' + (!it.takes.length ? ' miss' : !t || isDoubt(t) ? ' warn' : '');
+          said.textContent = !it.takes.length ? 'No se dijo en los crudos' : t ? 'Dice: ' + t.text : 'Quitada del corte';
+        };
+        if (it.takes.length) {
+          const s = document.createElement('select');
+          it.takes.forEach((t, k) => { const o = document.createElement('option'); o.value = k; o.textContent = 'Toma ' + (k + 1) + ' de ' + it.takes.length + ' · ' + Math.round(t.score * 100) + '% · ' + clips[t.clip].name + ' ' + hms(t.from - clips[t.clip].start) + (t.gaps ? ' · con pausas' : ''); s.appendChild(o); });
+          const no = document.createElement('option'); no.value = -1; no.textContent = 'No usar esta frase'; s.appendChild(no);
+          s.value = it.chosen; s.onchange = () => { it.chosen = +s.value; paint(); };
+          d.appendChild(s);
+        }
+        paint(); box.appendChild(d);
+      });
+    }
+    const opt = () => ({ clean: $('cuMode').value === 'clean', minSil: Math.max(0.12, (+$('cuSil').value || 350) / 1000), padIn: (+$('cuIn').value || 0) / 1000, padOut: (+$('cuOut').value || 0) / 1000, handle: (+$('cuHandle').value || 0) / 1000 });
+    async function build(list, name, missing) {
+      if (!list.length) { msg('No hay nada para montar.', 'err'); return; }
+      msg('Armando el corte en ' + APP + '…');
+      const a = { name, missing, pieces: list.map((p) => ({ id: clips[p.clip].id, from: p.from - clips[p.clip].start, to: p.to - clips[p.clip].start, phrase: p.phrase, text: p.phrase >= 0 ? res.items[p.phrase].text : '' })) };
+      const r = String(await evalJsx('cut_build(' + lit(a) + ')'));
+      if (r.indexOf('ok:') !== 0) { msg(r.replace(/^err:/, ''), 'err'); return; }
+      const [n, dur, real, ...rest] = r.slice(3).split('|'), comp = rest.join('|');
+      lastPieces = real.split(';').map((x) => { const [k, f, d] = x.split(',').map(Number), s = clips[list[k].clip].start + f; return { clip: list[k].clip, from: s, to: s + d, says: list[k].says }; }); lastComp = comp; $('cuSubs').disabled = false;
+      msg('Listo: "' + comp + '" con ' + n + ' trozos, ' + hms(+dur) + (missing.length ? '. Faltan ' + missing.length + ' frases (marcador FALTA).' : '.'), 'ok');
+    }
+    const stamp = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'); };
+    $('cuBuild').onclick = () => {
+      if (!need()) return;
+      if (!res) { msg('Primero busca las tomas del guion.', 'err'); return; }
+      saveC();
+      build(CPTCut.pieces(res, data, opt()), 'Corte guion ' + stamp(), res.items.filter((i) => !i.takes.length).map((i) => ({ after: i.i - 1, text: i.text })));
+    };
+    $('cuSilence').onclick = () => { if (!need()) return; saveC(); build(CPTCut.silencePieces(data, opt()), 'Sin silencios ' + stamp(), []); };
+    $('cuSubs').onclick = async () => {
+      const w = CPTCut.remap(data.words, lastPieces);
+      subs = wSegment(w, Math.max(8, +$('wMax').value || 26));
+      applyRuleAll(); render();
+      $('startMode').value = 'zero';
+      $('txtInfo').textContent = 'Corte · ' + subs.length + ' subtítulos · ' + w.length + ' palabras';
+      document.querySelector('#tabSeg button[data-t=subs]').click();
+      await readSeq();
+    };
+  })();
 
   STYLE_IDS.concat(UI_IDS).forEach((k) => { $(k).addEventListener('change', save); });
   load();

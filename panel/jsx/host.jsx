@@ -147,6 +147,7 @@ function sb_insert(a) {
             }
             sb_apply(clip, a.p, it.t, it.tm);
             n++;
+            if (it.em && it.em.length) { try { pr_emojis(seq, a.track, it.s, it.e, it.em); } catch (eE) { errs.push("emoji: " + eE.toString()); } }
         }
         return "ok:" + n + "|" + errs.join("; ") + "|" + SB_FONTFAIL;
     } catch (e) { return "err:" + e.toString(); }

@@ -118,7 +118,7 @@ foreach ($m in $mogrts) {
         # los sliders salen de AE con rango 0-100: Premiere recorta 170% de escala bold, interletrado negativo, etc.
         # se pone a cada uno un rango real (asi en Premiere siguen siendo deslizadores utiles)
         $rangos = @(('Escala bold',50,600),('Tama',10,300),('Interletrado',-200,400),('Posici',0,100),('Caracteres',5,60),
-                    ('Retraso',0,30),('Velocidad',1,60),('Estilo',1,7),('Dise',1,3),('Alineaci',1,3),('Resaltar',0,2),
+                    ('Retraso',0,30),('Velocidad',1,60),('Estilo',1,14),('Dise',1,4),('Recorte',0,250),('Alineaci',1,3),('Resaltar',0,2),
                     ('Borde',0,50),('Caja margen',0,100),('Caja redondeo',0,100),('Brillo intensidad',0,300),('Brillo radio',0,200),
                     ('Sombra',0,200),('Fondo opacidad',0,100),('Fondo margen',0,200),('Fondo redondeo',0,200))
         $new = [regex]::Replace($new, '"max":-?[\d.]+,"min":-?[\d.]+(,"type":2,"uiName":\{"strDB":\[\{"localeString":"[^"]+","str":")([^"]+)"', {

@@ -55,7 +55,7 @@ function sb_addTrack() { return "0"; }
 
 // ---------- plantilla dentro del proyecto ----------
 function sb_lib() {
-    if ($.global.SB_build) return true;
+    if ($.global.SB_build && $.global.SB_emoji && $.global.SB_emoji.posFree) return true;
     $.global.SB_LIB = true;
     $.evalFile(new File($.global.SB_DIR + "/plantilla_ae.jsx"));
     return !!$.global.SB_build;
@@ -85,8 +85,13 @@ function sb_ensureTemplates(target) {
         style = $.global.SB_build(target.width, target.height, SB_STYLE);
         style.parentFolder = root;
     }
+    // estilo hecho con una version anterior: le falta el control nuevo
+    var sfx = style.layer("CONTROLES").property("ADBE Effect Parade");
+    if (!sfx.property("Recorte: juntar (%)")) { sfx.addProperty("ADBE Slider Control").name = "Recorte: juntar (%)"; sfx.property("Recorte: juntar (%)").property(1).setValue(100); }
     var baseName = "Captionation Base " + target.width + "x" + target.height;
     var base = sb_findItem(baseName, CompItem);
+    // base creada con una version anterior (sin los estilos nuevos): se conserva aparte y se hace otra
+    if (base && !base.layer("PIXELES")) { base.name = baseName + " (anterior)"; base = null; }
     if (!base) {
         if (!sb_lib()) throw new Error("No pude cargar la plantilla de After Effects (plantilla_ae.jsx).");
         base = $.global.SB_build(target.width, target.height, baseName);
@@ -95,6 +100,32 @@ function sb_ensureTemplates(target) {
     }
     base.frameRate = target.frameRate;
     return { style: style, base: base, subs: sb_folder("Subtitulos", root) };
+}
+// coloca los emojis en la comp del subtitulo. list: [{f: archivo, mode: "line" | "top" | "free", x, y, s}]
+// Los de linea van en el orden en que aparecen en el texto (EMOJI1, EMOJI2).
+function sb_addEmojis(dup, list) {
+    if (!list || !list.length) return;
+    if (!sb_lib()) throw new Error("No pude cargar la plantilla de After Effects.");
+    var fol = sb_folder("Emojis", sb_folder(SB_FOLDER, null)), nl = 0, nf = 0;
+    for (var i = 0; i < list.length; i++) {
+        var e = list[i], f = new File(e.f), it = null;
+        for (var k = 1; k <= fol.numItems; k++) { var z = fol.item(k); if (z instanceof FootageItem && z.file && z.file.fsName == f.fsName) it = z; }
+        if (!it) {
+            if (!f.exists) throw new Error("no encuentro la imagen del emoji " + f.name);
+            it = app.project.importFile(new ImportOptions(f));
+            it.parentFolder = fol;
+        }
+        var L = dup.layers.add(it), inl = e.mode == "line";
+        L.name = inl ? "EMOJI" + (++nl) : "ADORNO " + (++nf);
+        var par = L.property("ADBE Effect Parade"), v = [["Emoji tamano (%)", e.s]];
+        if (!inl) { v.push(["Emoji X (%)", e.x]); v.push(["Emoji Y (%)", e.y]); }
+        for (k = 0; k < v.length; k++) { par.addProperty("ADBE Slider Control").name = v[k][0]; par.property(v[k][0]).property(1).setValue(Number(v[k][1]) || 0); }
+        var tr = L.property("ADBE Transform Group"), X = $.global.SB_emoji;
+        tr.property("ADBE Position").expression = inl ? X.pos : (e.mode == "top" ? X.posTop : X.posFree);
+        tr.property("ADBE Scale").expression = inl ? X.scale : X.scaleFree;
+        sb_redirect(L);
+        L.moveToBeginning();
+    }
 }
 function sb_setDocText(layer, txt) {
     var p = layer.property("ADBE Text Properties").property("ADBE Text Document");
@@ -143,6 +174,7 @@ function sb_insert(a) {
                 dup.duration = dur;
                 sb_setDocText(dup.layer("ENTRADA"), it.t);
                 sb_setDocText(dup.layer("TIEMPOS"), it.tm || "0");
+                sb_addEmojis(dup, it.em);
                 var L = c.layers.add(dup);
                 L.startTime = s; L.inPoint = s; L.outPoint = s + dur;
                 n++;
@@ -165,12 +197,14 @@ function sb_getSelText() {
     try {
         var L = sb_selCap();
         if (!L) return "err:Selecciona en la linea de tiempo la capa del subtitulo (CAP ...).";
-        return "ok:" + String(L.source.layer("ENTRADA").property("ADBE Text Properties").property("ADBE Text Document").value.text);
+        return "ok:" + String(L.source.layer("ENTRADA").property("ADBE Text Properties").property("ADBE Text Document").value.text)
+            .replace(/[\uE000-\uE007]/g, function (m) { return "{emoji" + (m.charCodeAt(0) - 57343) + "}"; });
     } catch (e) { return "err:" + e.toString(); }
 }
 function sb_setSelText(t) {
     var L = sb_selCap();
     if (!L) return "err:Selecciona en la linea de tiempo la capa del subtitulo (CAP ...).";
+    t = String(t).replace(/\{emoji([1-8])\}/g, function (m, n) { return String.fromCharCode(57343 + Number(n)); });
     app.beginUndoGroup("Captionation: corregir texto");
     try {
         var src = L.source;
@@ -218,13 +252,13 @@ function sb_audioRange() {
 }
 
 // renderiza solo el audio a .wav con la cola de procesamiento (sin tocar lo que ya tengas en cola)
-function sb_exportAudio(outPath, useWA) {
+function sb_exportAudio(outPath, useWA, theComp) {
     var rq = app.project.renderQueue, item = null, paused = [];
     try {
-        var c = sb_aeComp();
+        var c = theComp || sb_aeComp();
         if (!c) return "err:Abre la composicion que quieres transcribir.";
         var hasAudio = false;
-        for (var l = 1; l <= c.numLayers; l++) { try { if (c.layer(l).hasAudio && c.layer(l).audioActive) hasAudio = true; } catch (eA) {} }
+        for (var l = 1; l <= c.numLayers; l++) { try { if (c.layer(l).hasAudio && c.layer(l).audioEnabled) hasAudio = true; } catch (eA) {} }
         if (!hasAudio) return "err:La composicion no tiene capas con audio activo.";
         for (var i = 1; i <= rq.numItems; i++) {
             try { if (rq.item(i).render) { paused.push(rq.item(i)); rq.item(i).render = false; } } catch (eP) {}
@@ -259,3 +293,12 @@ function sb_exportAudio(outPath, useWA) {
         return "err:" + e.toString();
     }
 }
+
+// pestana Animaciones
+try { $.evalFile(new File($.global.SB_DIR + "/anim_ae.jsx")); } catch (eAnim) {}
+
+// pestana Corte
+try { $.evalFile(new File($.global.SB_DIR + "/cut_ae.jsx")); } catch (eCut) {}
+
+// pestana Clips
+try { $.evalFile(new File($.global.SB_DIR + "/clips_ae.jsx")); } catch (eClp) {}

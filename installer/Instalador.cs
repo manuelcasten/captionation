@@ -13,9 +13,9 @@ using Microsoft.Win32;
 [assembly: AssemblyCompany("Manuel Aldana")]
 [assembly: AssemblyProduct("Captionation")]
 [assembly: AssemblyCopyright("(c) 2026 Manuel Aldana - MIT - manuelcasten.github.io")]
-[assembly: AssemblyVersion("4.3.0.0")]
-[assembly: AssemblyFileVersion("4.3.0.0")]
-[assembly: AssemblyInformationalVersion("4.3.0")]
+[assembly: AssemblyVersion("4.5.0.0")]
+[assembly: AssemblyFileVersion("4.5.0.0")]
+[assembly: AssemblyInformationalVersion("4.5.0")]
 
 static class Instalador
 {
