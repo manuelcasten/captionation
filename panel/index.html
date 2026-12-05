@@ -48,6 +48,7 @@
   .hint { color:var(--dim); font-size:11px; margin:4px 0 0; }
   .styles { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
   .styleCard { border:1px solid var(--line); border-radius:6px; padding:8px 4px; cursor:pointer; background:#1b1b1b; text-align:center; line-height:1.15; }
+  #modeBox { border:1px solid #19b567; border-radius:8px; padding:8px; margin:8px 0; } .modeT { font-weight:700; font-size:12px; margin-bottom:6px; } .modeCards { display:grid; grid-template-columns:1fr 1fr; gap:6px; } .modeCards .styleCard b { display:block; font-size:13px; } .modeCards .styleCard span { font-size:10px; color:var(--dim); } #modeHint { margin:6px 0 0; }
   .styleCard.on { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc) inset; }
   .styleCard .t { font-size:10px; color:var(--dim); margin-top:6px; }
   .s1 { font-size:12px; } .s1 b { font-weight:800; }
@@ -64,7 +65,9 @@
   .bar { height:6px; background:#1b1b1b; border:1px solid var(--line); border-radius:4px; overflow:hidden; flex:1 1 100%; }
   .bar > div { height:100%; width:0; background:var(--acc); transition:width .2s; }
   #wStatus { font-size:11px; color:var(--dim); white-space:pre-wrap; }
-  #status { white-space:pre-wrap; font-size:11px; min-height:16px; margin-top:4px; }
+  #subBar, #anBar { position:sticky; bottom:-12px; top:auto; z-index:6; background:var(--bg); border-top:2px solid #19b567; border-bottom:0; padding:8px 0 12px; margin-top:8px; }
+  #anOn { font-size:11px; margin:0 0 6px; } #anOn b { color:#19b567; } .animBtn.applied { border-color:#19b567 !important; box-shadow:0 0 0 2px #19b567 inset !important; } .anCell.full { grid-column:1/-1; border:1px solid #2c2c31; border-radius:8px; padding:8px; margin-bottom:4px; }
+  #status { white-space:pre-wrap; overflow-wrap:anywhere; font-size:11px; min-height:16px; margin-top:4px; }
   #status.ok { color:var(--ok); } #status.err { color:var(--err); }
 
   /* ---------- estilo de la marca (anula lo de arriba) ---------- */
@@ -110,12 +113,13 @@
   #brandBar button.on { background:var(--acc); border-color:var(--acc); color:#fff; }
   #brandBar .none { color:var(--dim); font-size:11px; }
   #updBar button { background:#fff; color:var(--acc); border-color:#fff; font-weight:800; }
-  #tabSeg { margin:0 0 8px; } #tabSeg button { padding:6px 4px; font-weight:600; }
+  #tabSeg { margin:0 0 8px; } #tabSeg button { padding:9px 4px; font-weight:700; border-radius:0; } #tabSeg button.on { background:#19b567; border-color:#19b567; color:#fff; }
   .animGrid { display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); gap:6px; align-items:start; }
   .anCell { display:flex; flex-direction:column; gap:3px; min-width:0; } .anCell select, .anCell input { width:100%; min-width:0; font-size:10px; padding:3px 4px; }
-  #anBar { position:sticky; top:-10px; background:var(--bg); z-index:4; padding:6px 0; border-bottom:1px solid var(--line); margin-bottom:6px; } #anHelp { font-size:11px; color:var(--dim); min-height:3.1em; margin-top:5px; } #anAdj { border:1px solid var(--acc); border-radius:4px; padding:4px 8px; margin-top:6px; } .anLbl { display:flex; gap:5px; align-items:center; font-size:10px; color:var(--dim); } .anLbl input { flex:1; min-width:0; }
+  #anHelp { font-size:11px; color:var(--dim); min-height:3.1em; margin-top:5px; } #anAdj { border:1px solid var(--acc); border-radius:4px; padding:4px 8px; margin-top:6px; } .anLbl { display:flex; gap:5px; align-items:center; font-size:10px; color:var(--dim); } .anLbl input { flex:1; min-width:0; }
   .animBtn { display:flex; flex-direction:column; align-items:flex-start; gap:2px; padding:8px; text-align:left; background:#1b1b1b; }
   .animBtn b { font-size:12px; } .animBtn span { font-size:10px; color:var(--dim); }
+  .anDesc { display:none; font-size:10px; line-height:1.35; } .descs .anDesc { display:block; }
   .animBtn:hover { border-color:var(--acc); background:#1b1b1b; }
   .animBtn.last { border-color:var(--acc); box-shadow:0 0 0 1px var(--acc) inset; }
   #clStatus { margin-top:6px; min-height:1em; white-space:pre-wrap; font-size:11px; } #clStatus.ok { color:var(--ok); } #clStatus.err { color:var(--err); }
@@ -138,6 +142,21 @@
   <div id="pv"><div id="pvStage"></div></div>
 </div>
 <style id="pvFonts"></style>
+<div id="modeBox" style="display:none">
+  <div class="modeT">Cómo quieres los subtítulos en Premiere</div>
+  <div class="modeCards">
+    <div class="styleCard" data-mode="edit"><b>Editables</b><span>plantilla de Premiere</span></div>
+    <div class="styleCard" data-mode="fast"><b>Rápidos</b><span>imágenes ligeras</span></div>
+  </div>
+  <p class="hint" id="modeHint"></p>
+  <div id="fastTools" style="display:none">
+    <div class="row" style="margin:6px 0 0">
+      <button id="btnFastDir">Ver carpeta de imágenes</button>
+      <button id="btnFastClean">Borrar imágenes sin usar</button>
+    </div>
+    <p class="hint" id="fastInfo"></p>
+  </div>
+</div>
 
 <details open>
   <summary>0 · Transcribir con IA (Whisper)</summary>
@@ -201,6 +220,8 @@
     <div class="styleCard" data-card="recorte" data-ae><div class="s4"><b>doble</b><i>línea</i></div><div class="t">Recorte</div></div>
     <div class="styleCard" data-card="karaoke"><div class="s3">LA <span>VIDA</span> LOCA</div><div class="t">Karaoke</div></div>
   </div>
+  <div class="row" id="rowJunta" style="display:none;margin-top:8px;padding:6px;border:1px solid #19b567;border-radius:6px" title="Distancia entre los dos renglones"><label>Juntar renglones (%)</label><input type="range" id="juntaR" min="-100" max="300" step="5" value="100" style="flex:1;min-width:60px"><input type="number" id="junta" min="-100" max="300" step="5" value="100"></div>
+  <p class="hint" id="recHint" style="display:none">Recorte: lo que va antes de la parte en negrita queda arriba; desde la negrita, abajo y encima. Súbelo para juntarlos más.</p>
   <div class="row fontTxt" style="margin-top:8px;display:none"><label>Fuente regular</label><input class="font" id="fontReg" list="fontList" placeholder="SegoeUI"></div>
   <div class="row fontTxt" style="display:none"><label>Fuente bold</label><input class="font" id="fontBold" list="fontList" placeholder="SegoeUI-Bold"></div>
   <datalist id="fontList"></datalist>
@@ -223,7 +244,7 @@
   <div class="row"><label>Alineación</label>
     <div class="seg" id="alignSeg"><button data-al="1">Izquierda</button><button data-al="2">Centro</button><button data-al="3">Derecha</button></div></div>
   <div class="row"><label>Animación de entrada</label>
-    <select id="estilo">
+    <select id="estilo" style="display:none">
       <option value="1">Pop (escala)</option>
       <option value="2">Subir</option>
       <option value="3">Fade</option>
@@ -239,8 +260,8 @@
       <option value="13" data-ae>Parpadeo (tiras y destellos)</option>
       <option value="14" data-ae>Píxel (se arma en cuadros)</option>
     </select></div>
-  <div class="row" id="rowJunta" style="display:none"><label>Recorte: juntar los renglones (%)</label><input type="number" id="junta" min="-100" max="300" step="5" value="100"></div>
-  <p class="hint" id="recHint" style="display:none">Recorte: lo que va antes de la parte en negrita queda arriba; desde la negrita, abajo y encima. Súbelo para juntarlos más.</p>
+  <div class="entG" id="entG"></div>
+  <p class="hint" id="estHint" style="margin:0 0 6px"></p>
   <p class="hint" id="colHint" style="display:none">Usa el "Color de la caja de resalte" de la sección 4.</p>
   <div class="row"><label>Retraso entre palabras (frames)</label><input type="number" id="retraso" min="0" step="1" value="2"></div>
   <div class="row"><label>Duración de la entrada (frames)</label><input type="number" id="vel" min="1" step="1" value="6"></div>
@@ -293,14 +314,15 @@
   <div class="row"><label>Pista de video</label><select id="track"></select></div>
   <div class="row"><label>Los tiempos empiezan en</label>
     <select id="startMode"><option value="zero">El inicio de la secuencia</option><option value="playhead">El cabezal de reproducción</option></select></div>
-  <div class="row">
+</details>
+<div id="subBar">
+  <div class="row" style="margin:0">
     <button class="primary" id="btnInsert">Insertar subtítulos</button>
     <button id="btnRestyle" title="Cambia el estilo de todos los subtítulos de la pista elegida, sin tocar el texto">Re-aplicar estilo a la pista</button>
   </div>
   <div id="status"></div>
-</details>
 </div>
-
+</div>
 <div id="tabClips" style="display:none">
   <div id="clNoAe" class="hint" style="display:none">Los clips necesitan abrirse desde Premiere o After Effects.</div>
   <details open>
@@ -315,11 +337,15 @@
     <div class="row"><label>Modo</label><select id="clMode"><option value="auto">Automático (sin IA)</option><option value="ai">Mejores momentos con IA</option><option value="ask">Lo que yo indique (IA)</option></select></div>
     <div class="row" id="clAskRow"><input type="text" id="clAsk" style="flex:1 1 100%" placeholder="Ej.: donde habla de precios, la anécdota de su mamá, los consejos…"></div>
     <div id="clAiBox"><div class="row"><label>IA</label><select id="clAi" style="flex:1 1 140px;min-width:0"></select><button id="clGet">Descargar IA (opcional)…</button></div><p class="hint" id="clAiHint" style="margin:0 0 4px"></p></div>
-    <div class="row"><label>Duración de cada clip (s)</label><input type="number" id="clMin" min="3" step="5" value="20" title="Mínimo"><input type="number" id="clMax" min="5" step="5" value="60" title="Máximo"></div>
-    <div class="row"><label>Cuántos clips como máximo</label><input type="number" id="clN" min="1" max="30" step="1" value="5"></div>
-    <div class="row"><label>Gancho al inicio</label><select id="clHook"><option value="no">No buscar</option><option value="auto">Solo si hace falta</option><option value="yes">Siempre que exista</option></select></div>
-    <div class="row"><label>Contexto (presenta el tema)</label><select id="clCtx"><option value="no">No buscar</option><option value="auto">Solo si hace falta</option><option value="yes">Siempre que exista</option></select></div>
-    <div class="row"><label>Cierre</label><select id="clClose"><option value="no">No buscar</option><option value="auto">Solo si hace falta</option></select></div>
+    <div class="row"><label>Qué quieres sacar</label><select id="clOut"><option value="clips">Varios clips separados</option><option value="sum">Un solo video resumido</option><option value="both">Las dos cosas</option></select></div>
+    <div class="row said" id="clOutHint" style="margin:0"></div>
+    <div class="row clSep"><label>Cada clip dura mínimo (s)</label><input type="number" id="clMin" min="3" step="5" value="20"></div>
+    <div class="row clSep"><label>Cada clip dura máximo (s)</label><input type="number" id="clMax" min="5" step="5" value="60"></div>
+    <div class="row clSep"><label>Cuántos clips (máximo)</label><input type="number" id="clN" min="1" max="30" step="1" value="5"></div>
+    <div class="row clSum"><label>El resumen dura (s)</label><input type="number" id="clTot" min="5" step="5" value="30"></div>
+    <div class="row clSep"><label>Gancho al inicio</label><select id="clHook"><option value="no">No buscar</option><option value="auto">Solo si hace falta</option><option value="yes">Siempre que exista</option></select></div>
+    <div class="row clSep"><label>Contexto (presenta el tema)</label><select id="clCtx"><option value="no">No buscar</option><option value="auto">Solo si hace falta</option><option value="yes">Siempre que exista</option></select></div>
+    <div class="row clSep"><label>Cierre</label><select id="clClose"><option value="no">No buscar</option><option value="auto">Solo si hace falta</option></select></div>
     <div class="row"><button class="primary" id="clGo">Buscar momentos</button><button id="clStop" style="display:none">Cancelar</button></div>
     <div class="row"><div class="bar"><div id="clBar"></div></div></div>
     <div id="clInfo" class="hint"></div>
@@ -329,7 +355,7 @@
     <div id="clList"></div>
     <div class="row"><label>Formato</label><select id="clFmt"><option value="same">Igual al original</option><option value="v">Vertical 9:16 (centrado)</option><option value="q">Cuadrado 1:1 (centrado)</option></select></div>
     <div class="row"><label><input type="checkbox" id="clSil"> Quitar silencios de cada clip</label></div>
-    <div class="row"><label title="Una composición con todos los clips seguidos"><input type="checkbox" id="clAll"> Crear también una con todos seguidos</label></div>
+    <div class="row clSep"><label title="Además de los clips separados, crea un video con todos uno tras otro"><input type="checkbox" id="clAll"> Además, un video con todos los clips seguidos</label></div>
     <div class="row"><button class="primary" id="clBuild">Crear clips elegidos</button></div>
     <div id="clStatus"></div>
   </details>
@@ -369,28 +395,19 @@
 
 <div id="tabAnim" style="display:none">
   <div id="anNoAe" class="hint" style="display:none">Las animaciones funcionan en After Effects. Abre este panel desde After Effects (Ventana › Extensiones › Captionation).</div>
-  <div id="anBar">
-    <div class="row" style="margin:0"><button class="adj" id="anVar" title="Da otra versión de lo seleccionado (o de lo último que hiciste)">↻ Variante</button><button id="anAdjBtn" title="Velocidad, escala, grosor y color de lo que ya hiciste">Ajustar</button><button id="anDel" title="Quita la animación de las capas seleccionadas y deja todo como estaba">Quitar</button><span class="path" id="anLast">—</span></div>
-    <div id="anAdj" style="display:none">
-      <div class="row"><label>Velocidad (%)</label><input type="range" data-j="speed" min="25" max="300" step="5" value="100"><input type="number" data-n="speed" min="25" max="400" value="100"></div>
-      <div class="row"><label>Escala (%)</label><input type="range" data-j="scale" min="25" max="300" step="5" value="100"><input type="number" data-n="scale" min="25" max="400" value="100"></div>
-      <div class="row"><label>Grosor</label><input type="range" data-j="width" min="0.3" max="3" step="0.1" value="1"><input type="number" data-n="width" min="0.1" max="6" step="0.1" value="1"></div>
-      <div class="row"><label>Color</label><input type="color" data-j="color" value="#ffffff"></div>
-    </div>
-    <div id="anHelp">Pasa el cursor sobre un botón para ver qué hace.</div>
-    <div id="anStatus"></div>
-  </div>
   <details open>
     <summary>Opciones</summary>
-    <div class="row"><label>Color</label><input type="color" id="anColor" value="#c8ff00"><div id="anSw" style="display:flex;gap:4px"></div></div>
+    <div class="row"><label>Color</label><input type="color" id="anColor" value="#c8ff00"><input type="text" id="anHex" spellcheck="false" style="width:74px" title="Pega #HEX, RGB o CMYK"><button class="pin" id="anPin" title="Fijar este color en tus muestras (sirve en Subtítulos y Animaciones)">☆</button></div>
+    <div class="row"><div id="anSw" style="display:flex;gap:4px;flex-wrap:wrap"></div></div><p class="hint" style="margin:0">Clic = usar · clic derecho = quitar de las muestras.</p>
     <div class="row"><label>Duración (frames)</label><input type="number" id="anDur" min="3" step="1" value="15"></div>
-    <div class="row"><label>Grosor</label><input type="range" id="anW" min="0.4" max="2.5" step="0.1" value="1"></div>
+    <div class="row" title="Qué tan gruesas salen las líneas de trazos y elementos (no cambia tu texto ni tus imágenes)"><label>Grosor de las líneas</label><input type="range" id="anW" min="0.4" max="2.5" step="0.1" value="1"></div>
     <div class="row"><label>Escalonar capas (frames)</label><input type="number" id="anStag" min="0" step="1" value="3"></div>
   </details>
   <details open>
     <summary>A · Entradas</summary>
-    <p class="hint" style="margin:0 0 6px">Selecciona texto, imagen o video y deja el cabezal donde debe aparecer.</p>
+    <p class="hint" style="margin:0 0 6px"><b>Sirve con texto, imagen o video.</b> Selecciona una o varias capas (o clips), deja el cabezal donde deben aparecer y pulsa.</p>
     <div class="animGrid">
+      <div class="anCell"><button class="animBtn" data-a="shots" data-h="Selecciona 2 o más imágenes o videos y pulsa: quedan en abanico, de chica a grande, y un trazo de luz las va encendiendo con chispas al final. Todas cuelgan del nulo «Control capturas»: mueve o escala ese nulo y se mueven juntas."><b>Capturas</b><span>abanico y trazo</span></button><select data-o="path" title="Cómo entran"><option value="trazo">El trazo las enciende</option><option value="recta">Entran de lado</option><option value="curva">Entran en curva</option><option value="arriba">Entran desde arriba</option><option value="abajo">Entran desde abajo</option><option value="zoom">Entran creciendo</option></select><select data-o="kind" title="Cómo quedan acomodadas"><option value="fan">Abanico en cascada</option><option value="here">Donde están</option><option value="row">En fila</option><option value="col">En columna</option><option value="stack">Apiladas</option><option value="stairs">Escalera</option><option value="arch">En arco</option><option value="circle">En círculo</option></select><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option></select></div>
       <div class="anCell"><button class="animBtn" data-a="neon" data-h="Aparece encendido en el color elegido y se enfría hasta su color real."><b>Neón</b><span>halo que se enfría</span></button></div>
       <div class="anCell"><button class="animBtn" data-a="flick" data-h="Tiras finas barren desde una esquina y la capa aparece a destellos."><b>Parpadeo</b><span>tiras desde una esquina</span></button><select data-o="dir"><option value="lt">Arriba izq.</option><option value="rt">Arriba der.</option><option value="lb">Abajo izq.</option><option value="rb">Abajo der.</option></select></div>
       <div class="anCell"><button class="animBtn" data-a="drop" data-h="Cae estirada, se aplasta y rebota."><b>Caída</b><span>cae y rebota</span></button><select data-o="dir"><option value="t">Desde arriba</option><option value="b">Desde abajo</option></select></div>
@@ -399,38 +416,52 @@
       <div class="anCell"><button class="animBtn" data-a="select" data-h="Un cursor dibuja el recuadro de selección y revela lo que hay dentro. Puedes ponerle nombre al cursor."><b>Selector</b><span>un cursor lo arrastra</span></button><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option></select><input type="text" data-o="label" placeholder="Nombre (opcional)" maxlength="24"></div>
       <div class="anCell"><button class="animBtn" data-a="boxes" data-h="Una caja tapa cada palabra y se retira mientras el texto parpadea."><b>Caja</b><span>tapa y descubre</span></button></div>
       <div class="anCell"><button class="animBtn" data-a="pixel" data-h="La capa (texto, imagen o video) se arma en cuadros. Los cuadros usan el color elegido; el brillo se puede quitar."><b>Píxel</b><span>se arma en cuadros</span></button><select data-o="dir"><option value="azar">Al azar</option><option value="t">Arriba → abajo</option><option value="b">Abajo → arriba</option><option value="l">Izq → der</option><option value="r">Der → izq</option></select><select data-o="grid"><option value="16">Cuadro medio</option><option value="9">Cuadro grande</option><option value="26">Cuadro chico</option></select><select data-o="glow"><option value="1">Con brillo</option><option value="0">Sin brillo</option></select></div>
-      <div class="anCell"><button class="animBtn" data-a="shots" data-h="Selecciona 2 o más imágenes: entran en abanico, con esquinas redondas y un borde de luz del color elegido. Mueve todas con su Control capturas."><b>Capturas</b><span>abanico con luz</span></button><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option></select></div>
       <div class="anCell"><button class="animBtn" data-a="cutout" data-h="Escribe dos frases en dos capas de texto (una arriba y otra abajo), selecciona las dos y pulsa. La de abajo sube, se encima y recorta a la de arriba. Después, en la capa Control recorte, los deslizadores Juntar y De lado las acomodan."><b>Recorte</b><span>une dos frases</span></button><label class="anLbl">Juntar<input type="range" data-o="join" min="-50" max="250" step="5" value="100"></label></div>
     </div>
   </details>
   <details open>
     <summary>B · Trazos</summary>
-    <p class="hint" style="margin:0 0 6px">Entrada: el trazo vuela desde el cabezal y, al llegar, la capa seleccionada se enciende. Transición: el color cubre la pantalla y destapa la capa seleccionada.</p>
+    <p class="hint" style="margin:0 0 6px"><b>Sirve con texto, imagen o video.</b> Solo: el trazo pasa y ya. Entrada: al llegar, enciende lo seleccionado. Transición: el color cubre la pantalla y destapa lo seleccionado.</p>
     <div class="animGrid">
       <div class="anCell"><button class="animBtn" data-a="trails" data-h="Una gota de luz vuela por la pantalla y, cuando llega, enciende la capa."><b>Trazos</b><span>una gota que llega</span></button><select data-o="role"><option value="in">Entrada</option><option value="free">Solo el trazo</option><option value="trans">Transición</option></select><select data-o="path"><option value="azar">Al azar</option><option value="barrido">Barrido</option><option value="arco">Arco</option><option value="ola">Ola</option><option value="diagonal">Diagonal</option><option value="lazo">Lazo</option><option value="ruta">Ruta</option><option value="serpiente">Serpiente</option><option value="u">En U</option><option value="espiral">Espiral</option><option value="ese">En S</option></select></div>
       <div class="anCell"><button class="animBtn" data-a="streak" data-h="Un trazo cruza de lado a lado y, al pasar por encima, enciende la capa."><b>Estela</b><span>cruza la pantalla</span></button><select data-o="role"><option value="in">Entrada</option><option value="free">Solo el trazo</option><option value="trans">Transición</option></select><select data-o="path"><option value="azar">Al azar</option><option value="barrido">Barrido</option><option value="arco">Arco</option><option value="ola">Ola</option><option value="diagonal">Diagonal</option><option value="lazo">Lazo</option><option value="ruta">Ruta</option><option value="serpiente">Serpiente</option><option value="u">En U</option><option value="espiral">Espiral</option><option value="ese">En S</option></select></div>
       <div class="anCell"><button class="animBtn" data-a="lines" data-h="Varios haces rectos cruzan a toda velocidad y encienden la capa."><b>Líneas</b><span>haces rectos</span></button><select data-o="role"><option value="in">Entrada</option><option value="free">Solo el trazo</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option><option value="t">Arriba → abajo</option><option value="b">Abajo → arriba</option></select></div>
-      <div class="anCell"><button class="animBtn" data-a="arcs" data-h="Curvas de luz pasan sobre lo seleccionado (va muy bien con Capturas)."><b>Arcos</b><span>curvas de luz</span></button><select data-o="role"><option value="in">Entrada</option><option value="free">Solo el trazo</option><option value="trans">Transición</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="arcs" data-h="Dos o tres curvas de luz cruzan por encima de lo seleccionado; sin selección, por el centro de la pantalla. Va muy bien después de Capturas."><b>Arcos</b><span>curvas de luz</span></button><select data-o="role"><option value="free">Solo el trazo</option><option value="in">Entrada</option><option value="trans">Transición</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="spark" data-h="Trazos cortos y curvos saltan alrededor de lo seleccionado; sin selección, desde el centro. Es el remate de Capturas."><b>Chispas</b><span>saltan alrededor</span></button><select data-o="role"><option value="free">Solo las chispas</option><option value="in">Entrada</option><option value="trans">Transición</option></select></div>
     </div>
   </details>
   <details open>
     <summary>C · Elementos</summary>
-    <p class="hint" style="margin:0 0 6px">Solo: nacen en el cabezal, sobre la capa seleccionada si hay una. Entrada o Transición: necesitan una capa seleccionada.</p>
+    <p class="hint" style="margin:0 0 6px"><b>Sirve con texto, imagen o video.</b> Solo: nace en el cabezal, encima de lo seleccionado (o en el centro). Entrada y Transición: selecciona antes qué debe aparecer.</p>
     <div class="animGrid">
-      <div class="anCell"><button class="animBtn" data-a="load" data-h="Barra o signo que se completa. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Carga</b><span>barra o signo</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="bar">Redondeada</option><option value="square">Cuadrada</option><option value="ring">Círculo</option><option value="x">X</option><option value="ex">!</option><option value="q">?</option></select></div>
-      <div class="anCell"><button class="animBtn" data-a="wave" data-h="Anillo que se expande, como un golpe. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Onda</b><span>anillo que se abre</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select></div>
-      <div class="anCell"><button class="animBtn" data-a="blocks" data-h="Cuadros que nacen en una esquina. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Bloques</b><span>cuadros</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="lt">Arriba izq.</option><option value="rt">Arriba der.</option><option value="lb">Abajo izq.</option><option value="rb">Abajo der.</option></select></div>
-      <div class="anCell"><button class="animBtn" data-a="cursor" data-h="Un cursor llega y hace clic; como entrada, la capa se abre con el clic. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Cursor</b><span>llega y hace clic</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="arrow">Flecha</option><option value="hand">Mano</option><option value="pixel">Pixel</option></select></div>
-      <div class="anCell"><button class="animBtn" data-a="burst" data-h="Piezas disparadas desde el centro. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Explosión</b><span>piezas que salen</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="dia">Rombo</option><option value="circle">Círculo</option><option value="tri">Triángulo</option></select></div>
-      <div class="anCell"><button class="animBtn" data-a="slash" data-h="Un tajo de luz en diagonal; como entrada, la capa se abre por el tajo. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Corte</b><span>tajo de luz</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option></select></div>
-      <div class="anCell"><button class="animBtn" data-a="arrow" data-h="Flecha dibujada a mano que señala. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Flecha</b><span>se dibuja y señala</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Desde la izq.</option><option value="r">Desde la der.</option><option value="t">Desde arriba</option><option value="b">Desde abajo</option></select></div>
-      <div class="anCell"><button class="animBtn" data-a="mark" data-h="Círculo, subrayado, tachado o visto a mano. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Marca</b><span>a mano alzada</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="circle">Círculo</option><option value="under">Subrayado</option><option value="strike">Tachado</option><option value="check">Visto ✓</option></select></div>
-      <div class="anCell"><button class="animBtn" data-a="wipe" data-h="Barras de color que cruzan. Entrada: hace aparecer la capa seleccionada. Transición: cubre la pantalla y destapa la capa seleccionada (la toma nueva)."><b>Barrido</b><span>barras de color</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option><option value="t">Arriba → abajo</option><option value="b">Abajo → arriba</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="load" data-h="Un círculo, barra o signo que se va completando, como una carga. Solo: adorna, no oculta nada. Entrada: hace aparecer lo seleccionado. Transición: cubre la pantalla y destapa lo seleccionado."><b>Carga</b><span>barra o signo</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="bar">Redondeada</option><option value="square">Cuadrada</option><option value="ring">Círculo</option><option value="x">X</option><option value="ex">!</option><option value="q">?</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="wave" data-h="Un anillo que se abre desde el centro, como un golpe. Solo: adorna, no oculta nada. Entrada: hace aparecer lo seleccionado. Transición: cubre la pantalla y destapa lo seleccionado."><b>Onda</b><span>anillo que se abre</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="blocks" data-h="Cuadritos que parpadean en una esquina de lo seleccionado, como píxeles sueltos. Sin selección salen en la esquina de la pantalla. Solo: adorna, no oculta nada. Entrada: hace aparecer lo seleccionado. Transición: cubre la pantalla y destapa lo seleccionado."><b>Bloques</b><span>cuadros</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="lt">Arriba izq.</option><option value="rt">Arriba der.</option><option value="lb">Abajo izq.</option><option value="rb">Abajo der.</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="cursor" data-h="Un cursor llega, hace clic y se va. Sirve para señalar un botón o abrir algo. Solo: adorna, no oculta nada. Entrada: hace aparecer lo seleccionado. Transición: cubre la pantalla y destapa lo seleccionado."><b>Cursor</b><span>llega y hace clic</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="arrow">Flecha</option><option value="hand">Mano</option><option value="pixel">Pixel</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="burst" data-h="Piezas de color disparadas desde el centro, como un confeti. Solo: adorna, no oculta nada. Entrada: hace aparecer lo seleccionado. Transición: cubre la pantalla y destapa lo seleccionado."><b>Explosión</b><span>piezas que salen</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="dia">Rombo</option><option value="circle">Círculo</option><option value="tri">Triángulo</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="slash" data-h="Un tajo de luz en diagonal, rápido, como un corte de espada. Solo: adorna, no oculta nada. Entrada: hace aparecer lo seleccionado. Transición: cubre la pantalla y destapa lo seleccionado."><b>Corte</b><span>tajo de luz</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="arrow" data-h="Una flecha dibujada a mano que señala. Solo: adorna, no oculta nada. Entrada: hace aparecer lo seleccionado. Transición: cubre la pantalla y destapa lo seleccionado."><b>Flecha</b><span>se dibuja y señala</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Desde la izq.</option><option value="r">Desde la der.</option><option value="t">Desde arriba</option><option value="b">Desde abajo</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="mark" data-h="Un círculo, subrayado, tachado o visto, dibujado a mano sobre lo seleccionado. Solo: adorna, no oculta nada. Entrada: hace aparecer lo seleccionado. Transición: cubre la pantalla y destapa lo seleccionado."><b>Marca</b><span>a mano alzada</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="kind"><option value="circle">Círculo</option><option value="under">Subrayado</option><option value="strike">Tachado</option><option value="check">Visto ✓</option></select></div>
+      <div class="anCell"><button class="animBtn" data-a="wipe" data-h="Barras de color que cruzan la pantalla. Solo: adorna, no oculta nada. Entrada: hace aparecer lo seleccionado. Transición: cubre la pantalla y destapa lo seleccionado."><b>Barrido</b><span>barras de color</span></button><select data-o="role"><option value="free">Solo el elemento</option><option value="in">Entrada</option><option value="trans">Transición</option></select><select data-o="dir"><option value="l">Izq → der</option><option value="r">Der → izq</option><option value="t">Arriba → abajo</option><option value="b">Abajo → arriba</option></select></div>
     </div>
   </details>
+  <div id="anBar">
+    <div id="anOn">Selecciona una capa para ver qué animación tiene.</div>
+    <div class="row" style="margin:0"><button class="adj" id="anVar" title="Da otra versión de lo seleccionado (o de lo último que hiciste)">↻ Variante</button><button id="anAdjBtn" title="Velocidad, escala, grosor y color de lo que ya hiciste">Ajustar</button><button id="anDel" title="Quita la animación de las capas seleccionadas y deja todo como estaba">Quitar</button><span class="path" id="anLast">—</span></div>
+    <div id="anAdj" style="display:none">
+      <div class="row"><label>Velocidad (%)</label><input type="range" data-j="speed" min="25" max="300" step="5" value="100"><input type="number" data-n="speed" min="25" max="400" value="100"></div>
+      <div class="row"><label>Escala (%)</label><input type="range" data-j="scale" min="25" max="300" step="5" value="100"><input type="number" data-n="scale" min="25" max="400" value="100"></div>
+      <div class="row"><label>Grosor de las líneas</label><input type="range" data-j="width" min="0.3" max="3" step="0.1" value="1"><input type="number" data-n="width" min="0.1" max="6" step="0.1" value="1"></div>
+      <div class="row"><label>Color</label><input type="color" data-j="color" value="#ffffff"></div>
+    </div>
+        <div id="anHelp" style="display:none">Pasa el cursor sobre un botón para ver qué hace.</div>
+    <div id="anStatus"></div>
+  </div>
 </div>
 <div id="credit"><span class="wide">Captionation</span> · by <b>Manuel Aldana</b> · <a href="#" id="siteLink" style="color:var(--acc)">manuelcasten.github.io</a></div>
 
+<script src="ui.js"></script>
+<script src="render.js"></script>
 <script src="emoji/index.js"></script>
 <script src="picker.js"></script>
 <script src="cut.js"></script>
@@ -503,7 +534,7 @@
     catch (e) { return ''; }
   }
   // ---------- versión y aviso de actualizaciones (lee manuelcasten.github.io/version.json) ----------
-  const SB_VERSION = '4.5.0';
+  const SB_VERSION = '4.6.0';
   const SB_SITE = 'https://manuelcasten.github.io/';
   $('verTxt').textContent = SB_VERSION;
   $('siteLink').onclick = (e) => { e.preventDefault(); openUrl(SB_SITE); };
@@ -561,11 +592,25 @@
     const saveA = () => { const s = {}; ids.forEach((i) => { s[i] = $(i).value; }); perBtn.forEach((el) => { s[oKey(el)] = el.value; }); try { localStorage.setItem(AKEY, JSON.stringify(s)); } catch (e) {} };
     ids.forEach((i) => $(i).addEventListener('change', saveA));
     perBtn.forEach((el) => el.addEventListener('change', saveA));
-    ['#ffffff', '#c8ff00', '#ff1f1f', '#0a5cff', '#ffd400', '#000000'].forEach((x) => {
-      const d = document.createElement('div'); d.className = 'sw'; d.style.background = x; d.title = x;
-      d.onclick = () => { $('anColor').value = x; $('anColor').dispatchEvent(new Event('input', { bubbles: true })); saveA(); };
-      $('anSw').appendChild(d);
-    });
+    const setAn = (x) => { $('anColor').value = x; $('anHex').value = x.toUpperCase(); $('anColor').dispatchEvent(new Event('input', { bubbles: true })); saveA(); drawAn(); };
+    function drawAn() {
+      const box = $('anSw'), v = $('anColor').value.toLowerCase(); box.textContent = ''; $('anPin').textContent = palette.includes(v) ? '★' : '☆';
+      palette.concat(['#c8ff00', '#ff1f1f', '#0a5cff'].filter((x) => !palette.includes(x))).forEach((x) => {
+        const d = document.createElement('div'); d.className = 'sw'; d.style.background = x; d.title = x.toUpperCase(); d.style.outline = x === v ? '2px solid var(--acc)' : '';
+        d.onclick = () => setAn(x); d.oncontextmenu = (e) => { e.preventDefault(); removeColor(x); drawAn(); };
+        box.appendChild(d);
+      });
+    }
+    setTimeout(() => {
+      drawAn(); $('anHex').value = $('anColor').value.toUpperCase();
+      const op = { parse: parseColor, palette: () => palette, onCommit: (x) => { addColor(x); drawAn(); }, onRemove: (x) => { removeColor(x); drawAn(); } };
+      if (window.CapPicker) { window.CapPicker.attach($('anColor'), op); const j = root.querySelector('[data-j="color"]'); if (j) window.CapPicker.attach(j, op); }
+      $('anColor').addEventListener('input', () => { if (document.activeElement !== $('anHex')) $('anHex').value = $('anColor').value.toUpperCase(); });
+      $('anHex').addEventListener('change', () => { const p = parseColor($('anHex').value); if (p) setAn(p); else $('anHex').value = $('anColor').value.toUpperCase(); });
+      $('anPin').onclick = () => { const v = $('anColor').value.toLowerCase(); if (palette.includes(v)) removeColor(v); else addColor(v); drawAn(); };
+      document.querySelector('#tabSeg button[data-t=anim]').addEventListener('click', drawAn);
+    }, 0);
+    root.querySelectorAll('.animBtn').forEach((b) => { const big = b.dataset.a === 'shots'; if (big) cell(b).classList.add('full'); CapUI.cell(cell(b), b, b.dataset.a, b.dataset.h, big); });
     const msg = (m, k) => { $('anStatus').textContent = m; $('anStatus').className = k || ''; };
     if (!IS_AE) { prAnim(); return; }
     let busy = false;
@@ -580,9 +625,8 @@
     // Premiere no tiene capas: las entradas son fotogramas clave sobre el clip, y los trazos y elementos son plantillas en una pista de arriba
     function prAnim() {
       const TXT = { select: 10, boxes: 11, cutout: 4 }; // necesitan medir las letras: van como título con la plantilla de subtítulos
-      $('anNoAe').style.display = ''; $('anNoAe').textContent = 'En Premiere: las entradas animan el clip elegido (texto, imagen o video). Trazos y elementos van en una pista de arriba. Selector, Caja y Recorte insertan un título: cambia su texto en Gráfico esencial.';
-      // Arcos suelto depende de la capa elegida (solo After Effects): en Premiere va como transición
-      { const r = root.querySelector('.animBtn[data-a=arcs]').closest('.anCell').querySelector('[data-o=role]'); [...r.options].forEach((x) => { if (x.value !== 'trans') x.remove(); }); r.value = 'trans'; }
+      $('anNoAe').style.display = ''; $('anNoAe').textContent = 'En Premiere: selecciona un clip (texto, imagen, video o un subtítulo de Captionation) y pulsa. Trazos y elementos van en una pista de arriba. Selector, Caja y Recorte convierten el texto elegido en un título animado (el original queda desactivado).';
+      
       ['anVar', 'anAdjBtn'].forEach((i) => { $(i).style.display = 'none'; });
       const lockIt = (b) => { root.style.cursor = b ? 'wait' : ''; };
       root.querySelectorAll('.animBtn').forEach((b) => { b.onclick = async () => {
@@ -595,12 +639,14 @@
         if (r.indexOf('ok:') === 0) { root.querySelectorAll('.animBtn').forEach((x) => x.classList.toggle('last', x === b)); $('anLast').textContent = b.querySelector('b').textContent; msg('Listo.', 'ok'); } else msg(r.replace(/^err:/, ''), 'err');
       }; });
       async function prTitle(a, st, o) {
+        const own = String(await evalJsx('pr_anim(' + lit(a) + ',' + lit(o) + ')')); if (own.indexOf('ok:') === 0) return own; // era un subtítulo nuestro
+        const tx = String(await evalJsx('pr_text()')), sel = tx.indexOf('ok:') === 0 ? JSON.parse(tx.slice(3)) : null;
         const i = JSON.parse(await evalJsx('sb_info()')); if (!i.ok) return 'err:' + i.err;
-        const t0 = Number(i.playhead), tb = Number(i.timebase), p = styleParams(), set = (k, v) => { const n = p.nums.find((x) => x[0] === k); if (n) n[1] = v; };
+        const t0 = sel ? Number(sel.s) : Number(i.playhead), tb = Number(i.timebase), t1 = sel ? Number(sel.e) : t0 + tb * Math.round(4 * 254016000000 / tb), cap = sel ? sel.t.replace(/[\r\n]+/g, ' ').replace(/\*/g, '').trim() : '', cw = cap.split(' '), p = styleParams(), set = (k, v) => { const n = p.nums.find((x) => x[0] === k); if (n) n[1] = v; };
         set(P.dis, a === 'cutout' ? 4 : 1); if (a !== 'cutout') set(NUMS.estilo, st); else { set(NUMS.junta, +o.join || 100); set(NUMS.esc, 180); }
         set(NUMS.posY, 50); p.colors.forEach((c) => { if (c[0] === COLS.colCaja) c[1] = o.color; });
-        const mogrt = extPath().replace(/\\/g, '\\') + '\\templates\\Subtitulos Bold ' + (i.w < i.h ? 'Vertical' : 'Horizontal') + '.mogrt', track = await evalJsx('String(pr_free(app.project.activeSequence,' + t0 / 254016000000 + ',' + (t0 / 254016000000 + 4) + ',1))');
-        return String(await evalJsx('sb_insert(' + lit({ mogrt, track: +track, p, items: [{ s: String(t0), e: String(t0 + tb * Math.round(4 * 254016000000 / tb)), t: a === 'cutout' ? 'Tu *texto*' : 'Tu texto', tm: '0;0.4', em: [] }] }) + ')'));
+        const mogrt = extPath().replace(/\\/g, '\\') + '\\templates\\Subtitulos Bold ' + (i.w < i.h ? 'Vertical' : 'Horizontal') + '.mogrt', track = await evalJsx('String(pr_free(app.project.activeSequence,' + t0 / 254016000000 + ',' + t1 / 254016000000 + ',1))');
+        return String(await evalJsx('sb_insert(' + lit({ mogrt, track: +track, p, items: [{ s: String(t0), e: String(t1), t: cap ? (a === 'cutout' ? cw.slice(0, Math.ceil(cw.length / 2)).join(' ') + ' *' + cw.slice(Math.ceil(cw.length / 2)).join(' ') + '*' : cap) : (a === 'cutout' ? 'Tu *texto*' : 'Tu texto'), tm: '0;0.4', em: [] }] }) + ')')).then((r) => { if (sel && r.indexOf('err:') < 0) evalJsx('pr_hide(' + lit(sel.id) + ')'); return r; });
       }
       const help1 = $('anHelp').textContent;
       root.querySelectorAll('.animBtn').forEach((b) => { b.addEventListener('mouseenter', () => { $('anHelp').textContent = b.querySelector('b').textContent + ': ' + b.dataset.h; }); b.addEventListener('mouseleave', () => { $('anHelp').textContent = help1; }); });
@@ -610,11 +656,23 @@
       if (busy) return;
       busy = true; root.style.cursor = 'wait';
       try {
-        const r = String(await evalJsx(code));
+        const r = String(await Promise.race([evalJsx(code), new Promise((ok) => setTimeout(() => ok('err:Tardó demasiado en responder. Si terminó, ya está aplicado; si no, vuelve a pulsar.'), 90000))]));
         if (r.indexOf('ok:') === 0) done(r.slice(3));
         else msg(r.replace(/^err:/, '') || 'No se pudo aplicar.', 'err');
       } finally { busy = false; root.style.cursor = ''; }
     }
+    const NAMES = {}; root.querySelectorAll('.animBtn').forEach((b) => { NAMES[b.dataset.a] = b.querySelector('b').textContent; });
+    // rehace Capturas al cambiar cómo llegan / acomodo / hacia dónde, si lo seleccionado ya la tiene
+    { const sb = root.querySelector('.animBtn[data-a="shots"]'); cell(sb).querySelectorAll('select[data-o]').forEach((x) => x.addEventListener('change', () => { if (sb.classList.contains('applied') && !busy) sb.click(); })); }
+    let selSig = '';
+    setInterval(async () => {
+      if ($('tabAnim').style.display === 'none' || busy || document.hidden) return;
+      const r = String(await evalJsx('cpt_selInfo()'));
+      if (r === selSig) return; selSig = r;
+      const a = r.indexOf('ok:') === 0 && r.length > 3 ? r.slice(3).split(',') : [];
+      root.querySelectorAll('.animBtn').forEach((b) => b.classList.toggle('applied', a.indexOf(b.dataset.a) >= 0));
+      $('anOn').innerHTML = r === 'none' ? 'Selecciona una capa para ver qué animación tiene.' : a.length ? 'La capa seleccionada tiene: <b>' + a.map((x) => NAMES[x] || x).join(', ') + '</b>' : 'La capa seleccionada no tiene animaciones de Captionation.';
+    }, 1200);
     function lastIs(a) { root.querySelectorAll('.animBtn').forEach((b) => b.classList.toggle('last', b.dataset.a === a)); $('anLast').textContent = title(a); }
     root.querySelectorAll('.animBtn').forEach((b) => { b.onclick = () => { const a = b.dataset.a; msg('…'); call('cpt_run(' + lit(a) + ',' + lit(opts(a)) + ')', () => { lastIs(a); msg('Listo. Variante da otra versión; Ajustar cambia velocidad, escala y color.', 'ok'); loadAdj(); }); }; });
     // la variante usa las opciones del botón con el que se hizo
@@ -649,6 +707,7 @@
     $('anDel').onclick = () => call('cpt_remove()', () => msg('Animación quitada.', 'ok'));
   })();
 
+  CapUI.slots($('emoPos'));
   if (IS_AE) {
     $('btnWhisper').textContent = 'Transcribir composición';
     $('btnSeq').textContent = 'Leer composición activa';
@@ -680,6 +739,12 @@
       : 'Incluida (' + (seqInfo ? (seqInfo.h > seqInfo.w ? 'vertical' : 'horizontal') : 'según la secuencia') + ')';
   }
 
+  $('juntaR').oninput = () => { $('junta').value = $('juntaR').value; $('junta').dispatchEvent(new Event('input', { bubbles: true })); };
+  $('juntaR').onchange = () => $('junta').dispatchEvent(new Event('change', { bubbles: true }));
+  const EST_H = { 1: 'Cada palabra crece con un pequeño rebote.', 2: 'Cada palabra sube a su lugar.', 3: 'Cada palabra aparece suave.', 4: 'Cada palabra pasa de borrosa a nítida.', 5: 'Las palabras aparecen de golpe, una a una.', 6: 'Cada palabra cae desde arriba.', 7: 'Cada palabra llega desde muy grande.', 8: 'Cada palabra entra alargada en vertical.', 9: 'Se descubre renglón por renglón con un cursor de escribir.', 10: 'Un cursor arrastra un recuadro de selección y descubre el texto.', 11: 'Una caja tapa cada palabra y la descubre a destellos.', 12: 'El texto se enciende con halo y se enfría hasta su color.', 13: 'Tiras finas barren y las palabras entran a destellos.', 14: 'Las letras se arman en cuadros de color.' };
+  CapUI.entrances($('estilo'), $('entG'));
+  const estHint = () => { $('estHint').textContent = EST_H[$('estilo').value] || ''; };
+  $('estilo').addEventListener('change', estHint); setInterval(estHint, 1500); estHint();
   // ---------- ajustes ----------
   const UI_IDS = ['rule', 'ruleN', 'ruleList', 'startMode', 'wModel', 'wLang', 'wMax', 'wPrompt'];
   function collectStyle() {
@@ -788,7 +853,7 @@
   });
   // fuentes fijadas (★): salen primero en las dos listas
   const getPins = () => { try { return JSON.parse(localStorage.getItem('sb_fontPins') || '[]'); } catch (e) { return []; } };
-  document.querySelectorAll('button.pin').forEach((b) => {
+  document.querySelectorAll('button.pin[data-for]').forEach((b) => {
     b.onclick = () => {
       const ps = $(b.dataset.for).value.trim(); if (!ps) return;
       let p = getPins();
@@ -800,7 +865,7 @@
   function syncFontSel() {
     document.querySelectorAll('.sbRange').forEach((r) => { r.value = $(r.dataset.for).value; });
     const list = window._sbFonts || [], pins = getPins();
-    document.querySelectorAll('button.pin').forEach((b) => {
+    document.querySelectorAll('button.pin[data-for]').forEach((b) => {
       const on = pins.includes($(b.dataset.for).value.trim());
       b.classList.toggle('on', on); b.textContent = on ? '★' : '☆';
       b.title = on ? 'Quitar de las fuentes fijadas' : 'Fijar esta fuente arriba de la lista';
@@ -1449,6 +1514,7 @@
       track = r; await readSeq(); $('track').value = track;
     }
     track = parseInt(track, 10);
+    if (prMode() === 'fast') return fastInsert(track, info, false);
 
     const tb = Number(info.timebase), fps = 254016000000 / tb, nominal = Math.round(fps);
     const offset = $('startMode').value === 'playhead' ? Number(info.playhead) : 0;
@@ -1459,22 +1525,208 @@
     });
     if (!IS_AE) for (let i = 0; i < subs.length; i++) items[i].em = await measureEmo(i, info);
     const p = styleParams();
-    let done = 0, fontFail = 0; const errs = [];
+    let done = 0, fontFail = 0, engNote = false; const errs = [];
     const CHUNK = 6;
     for (let i = 0; i < items.length; i += CHUNK) {
       status('Insertando ' + Math.min(i + CHUNK, items.length) + ' / ' + items.length + '…');
       const r = await evalJsx('sb_insert(' + lit({ mogrt, track, p, items: items.slice(i, i + CHUNK) }) + ')');
       if (r.startsWith('err:')) { status(r.slice(4), 'err'); return; }
-      const [ok, rest, ff] = r.slice(3).split('|');
+      const [ok, rest, ff, eng] = r.slice(3).split('|'); if (eng === '1') engNote = true;
       done += parseInt(ok, 10) || 0;
       fontFail += parseInt(ff, 10) || 0;
       if (rest) errs.push(rest);
     }
     await readSeq();
-    status('Listo: ' + done + ' subtítulos insertados en V' + (track + 1) + '.' + (errs.length ? '\n' + errs.join('\n') : '') + (fontFail ? FONT_HELP : ''),
+    status('Listo: ' + done + ' subtítulos insertados en V' + (track + 1) + '.' + (errs.length ? '\n' + errs.join('\n') : '') + (engNote ? '\n' + ENG_NOTE : '') + (fontFail ? FONT_HELP : ''),
            errs.length || fontFail ? 'err' : 'ok');
+    if (engNote) await engReopen();
   };
 
+  // =================== Premiere: subtítulos rápidos (imágenes transparentes) ===================
+  // Premiere dibuja cada plantilla con el motor de After Effects (unos 100 ms por cuadro): la vista previa se pone roja.
+  // En modo rápido el panel los dibuja con el mismo motor de Captionation Studio y los pone como imágenes:
+  // la entrada animada va como secuencia numerada y lo que queda quieto como una sola imagen.
+  const MODE_KEY = 'sb_prMode';
+  const MODE_HINT = {
+    edit: 'Editables: cada subtítulo es una plantilla. Cambias texto y estilo dentro de Premiere, pero la vista previa puede ir lenta (barra roja): Premiere los dibuja con el motor de After Effects.',
+    fast: 'Rápidos: el panel los dibuja como imágenes transparentes. Se reproducen fluidos y se ven como en Captionation Studio. Para corregir texto o estilo, cámbialo aquí y pulsa «Volver a generar». Las imágenes se guardan junto a tu proyecto.'
+  };
+  function prMode() { if (IS_AE) return 'edit'; try { return localStorage.getItem(MODE_KEY) === 'fast' ? 'fast' : 'edit'; } catch (e) { return 'edit'; } }
+  function paintMode() {
+    const m = prMode();
+    document.querySelectorAll('#modeBox .styleCard').forEach((c) => c.classList.toggle('on', c.dataset.mode === m));
+    $('modeHint').textContent = MODE_HINT[m];
+    $('btnInsert').textContent = m === 'fast' ? 'Insertar subtítulos rápidos' : 'Insertar subtítulos';
+    $('btnRestyle').textContent = m === 'fast' ? 'Volver a generar' : 'Aplicar estilo a todos';
+    $('fastTools').style.display = m === 'fast' ? '' : 'none';
+    if (m === 'fast') fastInfo();
+  }
+  if (!IS_AE) {
+    $('modeBox').style.display = '';
+    document.querySelectorAll('#modeBox .styleCard').forEach((c) => { c.onclick = () => { try { localStorage.setItem(MODE_KEY, c.dataset.mode); } catch (e) {} paintMode(); }; });
+    paintMode();
+  }
+  function fastStyle() {
+    const v = effVals(), st = { dis: dis === 2 ? 3 : dis, align, caps: $('caps').checked, safeZone: $('safeZone').checked };
+    Object.keys(NUMS).forEach((k) => { st[k] = v[k]; });
+    Object.keys(COLS).forEach((k) => { st[k] = $(k).value; });
+    return st;
+  }
+  async function fastFonts() {
+    const fl = window._sbFonts || [];
+    const src = (ps) => { const f = fl.find((x) => x.ps === ps); return 'local("' + ps + '")' + (f ? ', local("' + f.label + '")' : ''); };
+    const want = [['capReg', $('fontReg').value.trim() || 'SegoeUI'], ['capBold', $('fontBold').value.trim() || 'SegoeUI-Bold']];
+    for (const [slot, ps] of want) {
+      document.fonts.forEach((f) => { if (f.family === slot) document.fonts.delete(f); });
+      try { const f = new FontFace(slot, src(ps)); await f.load(); document.fonts.add(f); } catch (e) {}
+    }
+    CapRender.fontsChanged();
+  }
+  async function fastInsert(track, info, again) {
+    const fs = nodeRequire('fs'), path = nodeRequire('path'), os = nodeRequire('os');
+    const tb = Number(info.timebase), TPS = 254016000000, fps = TPS / tb, nominal = Math.round(fps);
+    const offset = $('startMode').value === 'playhead' ? Number(info.playhead) : 0;
+    const frames = (t) => t.ms !== undefined ? Math.round(t.ms / 1000 * fps) : t.sec * nominal + t.f;
+    const W = info.w, H = info.h, t0 = Date.now();
+    const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+    const dir = path.join(await fastRoot(), String(info.name || 'secuencia').replace(/[\\/:*?"<>|]/g, '_') + '_' + stamp);
+    fs.mkdirSync(dir, { recursive: true });
+    CapRender.lowBlur = true; // sombra/brillo a 1/4: el panel de Premiere dibuja sin GPU
+    await fastFonts(); await document.fonts.ready; await CapRender.emoReady(subs.map((x) => ({ tokens: x.tokens, emos: x.emos || [] })));
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d', { willReadFrequently: true }), st = fastStyle();
+    const sw = Math.max(1, Math.round(W / 2)), sh = Math.max(1, Math.round(H / 2)), sc = document.createElement('canvas'); sc.width = sw; sc.height = sh;
+    const sx = sc.getContext('2d', { willReadFrequently: true });
+    const hash = () => { sx.clearRect(0, 0, sw, sh); sx.drawImage(cv, 0, 0, sw, sh); const d = sx.getImageData(0, 0, sw, sh).data; let h = 2166136261, any = 0; for (let i = 3; i < d.length; i += 4 * 3) { const a = d[i]; any |= a; h = Math.imul(h ^ (a + d[i - 1] * 3 + d[i - 2] * 7 + d[i - 3] * 11), 16777619); } return any ? (h >>> 0) : 0; };
+    const draw = (cs, k) => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); CapRender.drawSub(ctx, cs, k / fps, st, W, H, fps, 1); };
+    const busy = new Set();
+    // cada imagen se codifica UNA vez; los cuadros repetidos reusan los mismos bytes
+    // PNG propio: se lee el cuadro y Node lo comprime en otros hilos (toBlob espera a que el panel repinte y es lento)
+    const zlib = nodeRequire('zlib'), B = NBuffer;
+    const CRC = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let j = 0; j < 8; j++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC[n] = c; }
+    const crc = (b) => { let c = -1; for (let j = 0; j < b.length; j++) c = CRC[(c ^ b[j]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+    const chunk = (type, data) => { const td = B.concat([B.from(type, 'latin1'), data]), o = B.alloc(8 + data.length + 4); o.writeUInt32BE(data.length, 0); td.copy(o, 4); o.writeUInt32BE(crc(td), 8 + data.length); return o; };
+    const ihdr = B.alloc(13); ihdr.writeUInt32BE(W, 0); ihdr.writeUInt32BE(H, 4); ihdr[8] = 8; ihdr[9] = 6;
+    const PNG_HEAD = B.concat([B.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr)]), PNG_END = chunk('IEND', B.alloc(0));
+    const enc = () => {
+      const d = ctx.getImageData(0, 0, W, H).data, row = W * 4, raw = B.alloc((row + 1) * H), src = B.from(d.buffer, d.byteOffset, d.byteLength);
+      for (let y = 0; y < H; y++) src.copy(raw, y * (row + 1) + 1, y * row, y * row + row);
+      return new Promise((res, rej) => zlib.deflate(raw, { level: 3 }, (e, z) => (e ? rej(e) : res(B.concat([PNG_HEAD, chunk('IDAT', z), PNG_END])))));
+    };
+    const put = async (bufP, file) => {
+      while (busy.size >= 8) await Promise.race(busy);
+      const p = bufP.then((bf) => fs.promises.writeFile(file, bf)); busy.add(p); p.finally(() => busy.delete(p));
+    };
+    const segs = [];
+    const step = Math.max(2, Math.round(fps / 10)); // después de la entrada solo cambia la palabra resaltada: se revisa cada ~0,1 s
+    let first = Infinity, last = 0;
+    for (let i = 0; i < subs.length; i++) {
+      const s = subs[i], f0 = frames(s.start), f1 = Math.max(f0 + 1, frames(s.end)), n = f1 - f0;
+      first = Math.min(first, offset + f0 * tb); last = Math.max(last, offset + f1 * tb);
+      const cs = { start: 0, end: n / fps * 1000, tokens: usedTokens(s), emos: emoOk() ? (s.emos || []) : [] };
+      status('Dibujando subtítulo ' + (i + 1) + ' / ' + subs.length + '…'); await new Promise((r) => setTimeout(r, 0));
+      let q = 0; const nm = () => 'cpf_' + String(i + 1).padStart(4, '0') + '_' + (q++);
+      const T = (k) => (offset + (f0 + k) * tb) / TPS, TK = (k) => String(offset + (f0 + k) * tb);
+      // mientras algo se mueve: cuadro a cuadro (secuencia numerada). Cuando queda quieto: imagen fija,
+      // y se busca el cuadro exacto donde vuelve a cambiar (palabra resaltada, cursor, etc.)
+      let mode = 'seq', k = 0, same = 0, prevH = null, prevB = null, sqName = null, sqDir = '', sqStart = 0, sqN = 0, a = 0, curH = 0, curB = null;
+      const closeSeq = () => { if (sqN) segs.push({ t: T(sqStart), ek: TK(sqStart + sqN), path: path.join(sqDir, sqName + '_00000.png'), n: sqN, seq: sqN > 1 }); sqN = 0; sqName = null; };
+      const emit = async (b) => { if (curH && b > a) { const file = path.join(dir, nm() + '.png'); await put(curB, file); segs.push({ t: T(a), ek: TK(b), path: file, n: b - a, seq: false }); } };
+      while (k < n) {
+        if (mode === 'seq') {
+          draw(cs, k); const h = hash();
+          same = h === prevH ? same + 1 : 0;
+          if (!sqName && !h) { prevH = h; k++; continue; }
+          if (same >= step - 1) { closeSeq(); mode = 'still'; a = k; curH = h; curB = h ? (prevB || enc()) : null; continue; }
+          if (!sqName) { sqName = nm(); sqDir = path.join(dir, sqName); fs.mkdirSync(sqDir, { recursive: true }); sqStart = k; }
+          if (h !== prevH || !prevB) prevB = enc();
+          prevH = h;
+          await put(prevB, path.join(sqDir, sqName + '_' + String(sqN).padStart(5, '0') + '.png')); sqN++;
+          k++;
+        } else {
+          if (k >= n - 1) { await emit(n); k = n; break; }
+          const nx = Math.min(n - 1, k + step); draw(cs, nx); const h = hash();
+          if (h === curH) { k = nx; continue; }
+          let lo = k, hi = nx, hiH = h;
+          while (hi - lo > 1) { const mid = (lo + hi) >> 1; draw(cs, mid); const hm = hash(); if (hm === curH) lo = mid; else { hi = mid; hiH = hm; } }
+          await emit(hi);
+          draw(cs, hi); const bHi = hiH ? enc() : null;
+          let stable = hi + 1 >= n;
+          if (!stable) { draw(cs, hi + 1); stable = hash() === hiH; }
+          if (stable) { a = hi; curH = hiH; curB = bHi; k = hi; continue; }
+          mode = 'seq'; prevH = null; prevB = null; same = 0; k = hi;
+        }
+      }
+      if (mode === 'seq') closeSeq();
+    }
+    await Promise.all(busy);
+    { const rc = await evalJsx('sb_fastClear(' + lit({ track, t0: first / TPS, t1: last / TPS }) + ')'); if (String(rc).startsWith('err:')) { status(String(rc).slice(4), 'err'); return; } }
+    let placed = 0;
+    for (let i = 0; i < segs.length; i += 60) {
+      status('Colocando en Premiere ' + Math.min(i + 60, segs.length) + ' / ' + segs.length + '…');
+      const r = String(await evalJsx('sb_fastPlace(' + lit({ track, bin: 'Captionation rápidos', fps, segs: segs.slice(i, i + 60) }) + ')'));
+      if (r.startsWith('err:')) { status(r.slice(4), 'err'); return; }
+      placed += parseInt(r.slice(3), 10) || 0;
+    }
+    await readSeq();
+    const cl = await fastCleanup(dir);
+    status('Listo: ' + subs.length + ' subtítulos rápidos en V' + (track + 1) + ' (' + Math.round((Date.now() - t0) / 1000) + ' s).\nImágenes en: ' + dir + (cl.mb ? '\nBorré ' + cl.mb + ' MB de imágenes viejas que ya no se usaban.' : '') + '\nPara cambiar texto o estilo: corrígelo aquí y pulsa «Volver a generar».', placed ? 'ok' : 'err');
+  }
+
+  // ---------- carpeta de imágenes del modo rápido: junto al proyecto, una por proyecto ----------
+  async function fastRoot() {
+    const path = nodeRequire('path'), os = nodeRequire('os');
+    let pp = ''; try { pp = String(await evalJsx('app.project.path')); } catch (e) {}
+    if (!/\.prproj$/i.test(pp)) return path.join(os.homedir(), 'Documents', 'Captionation subtitulos', 'sin proyecto');
+    return path.join(path.dirname(pp), 'Captionation subtitulos', path.basename(pp).replace(/\.prproj$/i, ''));
+  }
+  function dirMB(d) {
+    const fs = nodeRequire('fs'), path = nodeRequire('path'); let b = 0;
+    const walk = (x) => { let l = []; try { l = fs.readdirSync(x, { withFileTypes: true }); } catch (e) { return; } l.forEach((e) => { const p = path.join(x, e.name); if (e.isDirectory()) walk(p); else { try { b += fs.statSync(p).size; } catch (e2) {} } }); };
+    walk(d); return b / 1048576;
+  }
+  async function fastInfo() {
+    if (IS_AE || !nodeRequire) return;
+    const root = await fastRoot(), mb = dirMB(root);
+    $('fastInfo').textContent = 'Las imágenes se guardan en: ' + root + (mb ? ' (' + mb.toFixed(1) + ' MB)' : '') + '. Al volver a generar, las viejas se borran solas. Si empaquetas el proyecto (Administrador de proyectos), se copian con él.';
+  }
+  // quita del proyecto lo que ninguna secuencia usa y borra esas carpetas (y las huérfanas de este proyecto)
+  async function fastCleanup(current) {
+    const fs = nodeRequire('fs'), path = nodeRequire('path');
+    let r; try { r = JSON.parse(await evalJsx('sb_fastCleanup(' + lit({ bin: 'Captionation rápidos' }) + ')')); } catch (e) { return { mb: 0 }; }
+    if (!r.ok) return { mb: 0, err: r.err };
+    const root = await fastRoot(), keep = new Set(r.keep.map((x) => path.resolve(x).toLowerCase()));
+    if (current) keep.add(path.resolve(current).toLowerCase());
+    const victims = new Set(r.drop.map((x) => path.resolve(x)));
+    try { fs.readdirSync(root, { withFileTypes: true }).forEach((e) => { if (e.isDirectory() && /_\d{14}$/.test(e.name)) victims.add(path.join(root, e.name)); }); } catch (e) {}
+    let mb = 0, locked = 0;
+    victims.forEach((d) => {
+      if (keep.has(d.toLowerCase()) || !/[\\/]Captionation subtitulos[\\/]/i.test(d)) return;
+      const m = dirMB(d);
+      try { fs.rmSync(d, { recursive: true, force: true }); mb += m; } catch (e) { locked++; mb += m - dirMB(d); }
+    });
+    fastInfo();
+    return { mb: Math.round(mb), n: r.n, locked };
+  }
+  if (!IS_AE) {
+    $('btnFastDir').onclick = async () => { const root = await fastRoot(); try { nodeRequire('fs').mkdirSync(root, { recursive: true }); nodeRequire('child_process').exec('explorer "' + root + '"'); } catch (e) { status(e.message, 'err'); } };
+    $('btnFastClean').onclick = async () => {
+      status('Buscando imágenes que ya no se usan…');
+      const r = await fastCleanup('');
+      if (r.err) { status(r.err, 'err'); return; }
+      status(r.mb ? 'Borré ' + r.mb + ' MB de imágenes que ya no usaba ninguna secuencia.' + (r.locked ? ' Algunas siguen abiertas en Premiere: se borrarán la próxima vez.' : '') : 'No hay imágenes sin usar.', 'ok');
+    };
+  }
+
+  var ENG_NOTE = 'Cambié el motor de expresiones de este proyecto a JavaScript (con el antiguo los subtítulos salían sin estilo). After solo lo usa al volver a abrir el proyecto.';
+  // After renderiza con el motor que tenía el proyecto al abrirse: hay que guardar y reabrir una vez
+  async function engReopen() {
+    if (!confirm('After Effects necesita guardar y volver a abrir este proyecto para que los subtítulos tomen el estilo (solo esta vez).\n\n¿Guardar y volver a abrir ahora?')) { status('Los subtítulos se verán sin estilo hasta que guardes y vuelvas a abrir el proyecto.', 'err'); return; }
+    status('Guardando y volviendo a abrir el proyecto…');
+    const r = String(await evalJsx('sb_reopen()'));
+    if (r.startsWith('err:')) { status(r.slice(4), 'err'); return; }
+    status('Listo: proyecto reabierto. Los subtítulos ya toman el estilo.', 'ok');
+  }
   // ---------- vista previa dentro del panel (con el texto de los subtítulos cargados) ----------
   var pvRaf = 0, pvFontKey = '', pvCtx = null;
   let SAMPLE = [{ w: 'Cuando' }, { w: 'se' }, { w: 'hierve', b: true }, { w: 'el' }, { w: 'agua,' }];
@@ -1566,12 +1818,12 @@
       const body = rec
         ? '<div style="line-height:1">' + lineHtml(lines[0], size) + '</div><div style="position:relative;line-height:1;margin-top:' + (-size * (0.12 + 0.2 * (+v.junta || 0) / 100)) + 'px;-webkit-text-stroke:' + (size * 0.16) + 'px ' + bgPv + ';paint-order:stroke fill">' + lineHtml(lines[1], size * escU) + '</div>'
         : capt
-        ? lines.map((ln, i) => '<div style="line-height:1;margin-top:' + (i ? size * 0.22 : 0) + 'px">' + lineHtml(ln, size * escU) + '</div>').join('')
+        ? lines.map((ln, i) => '<div style="line-height:1;margin-top:' + (i ? size * (0.22 - 0.4 * ((v.junta === undefined || v.junta === '' ? 100 : +v.junta) - 100) / 100) : 0) + 'px">' + lineHtml(ln, size * escU) + '</div>').join('')
         : lines.map((ln) => lineHtml(ln, size * escU)).join('<br>');
       html += '<div class="pvBlk" style="' + pos + 'text-align:' + ta + ';line-height:1.2;' + fx + '">' + body + '</div>';
     }
     const e9 = +$('estilo').value;
-    $('rowJunta').style.display = $('recHint').style.display = dis === 4 ? '' : 'none';
+    $('rowJunta').style.display = dis >= 2 ? '' : 'none'; $('recHint').style.display = dis === 4 ? '' : 'none'; if ($('juntaR').value !== $('junta').value) $('juntaR').value = $('junta').value;
     $('colHint').style.display = (e9 === 10 || e9 === 12 || e9 === 13 || e9 === 14) ? '' : 'none';
     stg.innerHTML = html;
     if (sub && sub.emos) {
@@ -1618,14 +1870,24 @@
 
   $('btnRestyle').onclick = async () => {
     save();
+    if (IS_AE) {
+      status('Aplicando estilo…');
+      const r = await evalJsx('sb_restyle(' + lit({ track: 0, p: styleParams() }) + ')');
+      if (r.startsWith('err:')) { status(r.slice(4), 'err'); return; }
+      const pa = r.slice(3).split('|'), f2 = parseInt(pa[2], 10) || 0;
+      status('Estilo aplicado a todos los subtítulos de Captionation de este proyecto.' + (pa[3] === '1' ? '\n' + ENG_NOTE : '') + (f2 ? FONT_HELP : ''), f2 ? 'err' : 'ok');
+      if (pa[3] === '1') await engReopen();
+      return;
+    }
     const info = await readSeq(); if (!info) return;
     const track = parseInt($('track').value, 10);
     if (isNaN(track)) { status('Elige una pista existente.', 'err'); return; }
+    if (prMode() === 'fast') { if (!subs.length) { status('Primero carga o transcribe los subtítulos.', 'err'); return; } return fastInsert(track, info, true); }
     status('Aplicando estilo…');
     const r = await evalJsx('sb_restyle(' + lit({ track, p: styleParams() }) + ')');
     if (r.startsWith('err:')) { status(r.slice(4), 'err'); return; }
     const parts = r.slice(3).split('|'), ff = parseInt(parts[2], 10) || 0;
-    status('Estilo aplicado a ' + parts[0] + ' subtítulos de V' + (track + 1) + '.' + (ff ? FONT_HELP : ''), ff ? 'err' : 'ok');
+    status('Estilo aplicado a ' + parts[0] + ' subtítulos de V' + (track + 1) + '.' + (parts[3] === '1' ? '\n' + ENG_NOTE : '') + (ff ? FONT_HELP : ''), ff ? 'err' : 'ok');
   };
 
   // =================== Transcripción con Whisper (whisper.cpp, local) ===================
@@ -1864,7 +2126,7 @@
   const L_ENGINE = { url: 'https://github.com/ggml-org/llama.cpp/releases/download/b12966/llama-b12966-bin-win-vulkan-x64.zip', size: 38595223, sha: '5803fbd79b68de51b2ad75fa86002807c1d2112c43bba9fe3d4460a0afcbe5ff' };
   const L_MODEL = { url: 'https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf', file: 'Qwen3-4B-Q4_K_M.gguf', size: 2497280256, sha: '7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5' };
   (function clipsTab() {
-    const KEY = 'sb_clips', ids = ['clMode', 'clAsk', 'clMin', 'clMax', 'clN', 'clFmt', 'clSil', 'clType', 'clHook', 'clCtx', 'clClose', 'clAll'];
+    const KEY = 'sb_clips', ids = ['clOut', 'clTot', 'clMode', 'clAsk', 'clMin', 'clMax', 'clN', 'clFmt', 'clSil', 'clType', 'clHook', 'clCtx', 'clClose', 'clAll'];
     $('clHook').value = 'auto'; $('clCtx').value = 'auto';
     const isChk = (i) => $(i).type === 'checkbox';
     try { const s = JSON.parse(localStorage.getItem(KEY) || '{}'); ids.forEach((i) => { if (s[i] !== undefined) { if (isChk(i)) $(i).checked = s[i]; else $(i).value = s[i]; } }); } catch (e) {}
@@ -2040,7 +2302,7 @@
       saveC(); msg(''); stop = false; wCancel = false;
       const mode = $('clMode').value, ask = mode === 'ask' ? $('clAsk').value.trim() : '';
       if (mode === 'ask' && !ask) { msg('Escribe qué quieres buscar.', 'err'); return; }
-      const min = Math.max(3, +$('clMin').value || 20), max = Math.max(min + 2, +$('clMax').value || 60), n = Math.max(1, Math.min(30, +$('clN').value || 5));
+      let min = Math.max(3, +$('clMin').value || 20), max = Math.max(min + 2, +$('clMax').value || 60); const out = $('clOut').value, n = Math.max(1, Math.min(30, +$('clN').value || 5));
       lock(true); found = []; $('clList').textContent = '';
       try {
         if (ONLY_AI.includes(mode)) { await refreshAi(); if (!$('clAi').value) throw new Error('No hay IA en este equipo. Usa el modo Automático o la descarga opcional.'); }
@@ -2048,14 +2310,18 @@
         await transcribe();
         if (stop) throw new Error('Cancelado');
         let chat = null;
-        if (mode === 'auto') found = CPTClips.auto(data.words, data.db, { min, max, n, type: $('clType').value });
+        const dur = data.words.length ? data.words[data.words.length - 1].to / 1000 : 0;
+        if (dur && dur < max * 1.5) max = Math.max(min + 2, dur / 2); // video corto: que no salga todo en un solo clip
+        if (out === 'sum') { if (mode !== 'auto') chat = await makeChat(); }
+        else if (mode === 'auto') found = CPTClips.auto(data.words, data.db, { min, max, n, type: $('clType').value });
         else { chat = await makeChat(); found = await CPTClips.ai(data.words, data.db, { min, max, n, ask, type: $('clType').value }, chat, (k, t) => info('La IA lee el video… parte ' + (k + 1) + ' de ' + t, 15 + 80 * k / t)); }
         const op = opts();
-        if (found.length && (op.hook !== 'no' || op.ctx !== 'no' || op.close !== 'no')) await CPTClips.story(data.words, data.db, found, op, chat, (k, t) => info('Buscando gancho y contexto… clip ' + (k + 1) + ' de ' + t, 95));
+        if (out !== 'sum' && found.length && (op.hook !== 'no' || op.ctx !== 'no' || op.close !== 'no')) await CPTClips.story(data.words, data.db, found, op, chat, (k, t) => info('Buscando gancho y contexto… clip ' + (k + 1) + ' de ' + t, 95));
+        if (out !== 'clips') { const z = await CPTClips.summary(data.words, data.db, { total: Math.max(5, +$('clTot').value || 30), ask }, chat, (k, t) => info('La IA elige las frases… parte ' + (k + 1) + ' de ' + t, 95)); if (z) found.push(z); }
         found.sort((x, y) => y.score - x.score).forEach((c) => { c.on = true; });
         draw();
         info('', 100);
-        msg(found.length ? found.length + ' momentos encontrados. Revisa y crea los clips.' : (ask ? 'No encontré nada sobre eso en el video.' : 'No encontré momentos. Baja la duración mínima.'), found.length ? 'ok' : 'err');
+        msg(found.length ? (out === 'sum' ? 'Resumen listo: quita las frases que no quieras y pulsa Crear.' : found.length + (out === 'both' ? ' resultados (clips y resumen). Revisa y pulsa Crear.' : ' clips encontrados, cada uno irá por separado. Revisa y pulsa Crear.')) : (ask ? 'No encontré nada sobre eso en el video.' : 'No encontré momentos. Baja la duración mínima.'), found.length ? 'ok' : 'err');
       } catch (e) { info('', 0); msg(stop ? 'Cancelado.' : (e.message || String(e)), 'err'); } finally { if (used) info('Liberando la tarjeta gráfica…'); await freeAi(); info('', 100); lock(false); }
     };
     function draw() {
@@ -2067,18 +2333,19 @@
         const t = document.createElement('input'); t.type = 'text'; t.value = c.title; t.style.cssText = 'flex:1;min-width:0'; t.onchange = () => { c.title = t.value; };
         const g = document.createElement('button'); g.textContent = 'Ir'; g.title = 'Lleva el cabezal a ese momento'; g.disabled = src.kind === 'item'; g.onclick = () => evalJsx('clp_goto(' + src.id + ',' + (src.from + c.s).toFixed(3) + ')');
         h.appendChild(k); h.appendChild(t); h.appendChild(g);
-        const m = document.createElement('div'); m.className = 'said'; m.textContent = hms(src.from + c.s) + ' – ' + hms(src.from + c.e) + ' · ' + Math.round(c.e - c.s) + ' s · ' + Math.round(c.score * 100) + '%' + (c.reason ? ' · ' + c.reason : '');
+        const m = document.createElement('div'); m.className = 'said'; m.textContent = hms(src.from + c.s) + ' – ' + hms(src.from + c.e) + ' · ' + Math.round(c.sum ? c.parts.filter((p) => p.on).reduce((a, p) => a + p.e - p.s + 0.3, 0) : c.e - c.s) + ' s · ' + Math.round(c.score * 100) + '%' + (c.reason ? ' · ' + c.reason : '');
         const x = document.createElement('div'); x.className = 'said'; x.textContent = c.text.length > 220 ? c.text.slice(0, 220) + '…' : c.text;
         d.appendChild(h); d.appendChild(m);
         // partes: gancho y contexto se pueden quitar
-        const NAMES = { hook: 'Gancho', ctx: 'Contexto', close: 'Cierre' };
+        const NAMES = { hook: 'Gancho', ctx: 'Contexto', close: 'Cierre', sum: 'Va' };
         (c.parts || []).filter((p) => NAMES[p.kind]).forEach((p) => {
           const l = document.createElement('label'), b = document.createElement('input'), t2 = document.createElement('span');
           l.className = 'said'; l.style.cssText = 'display:flex;gap:6px;align-items:flex-start;color:var(--tx)';
-          b.type = 'checkbox'; b.checked = p.on; b.onchange = () => { p.on = b.checked; };
+          b.type = 'checkbox'; b.checked = p.on; b.onchange = () => { p.on = b.checked; if (c.sum) draw(); };
           t2.textContent = NAMES[p.kind] + ' (' + hms(src.from + p.s) + '): “' + p.text + '”';
           l.appendChild(b); l.appendChild(t2); d.appendChild(l);
         });
+        if (c.sum) { d.appendChild(x); box.appendChild(d); return; }
         // buscarlo solo en este clip
         const bs = document.createElement('button'); bs.textContent = (c.parts || []).some((p) => NAMES[p.kind]) ? 'Buscar otra vez' : 'Buscar gancho y contexto'; bs.style.cssText = 'font-size:10px;padding:2px 7px;margin-top:4px';
         bs.onclick = async () => {
@@ -2104,7 +2371,7 @@
             if (prev && s < prev.to / 1000) s = Math.min(p.s, Math.max(s, (prev.to / 1000 + p.s) / 2));
             if (next && e > next.from / 1000) e = Math.max(p.e, (next.from / 1000 + p.e) / 2);
             const pieces = $('clSil').checked ? CPTCut.speech(data.db, s, e, thr, 0.4).map((x) => [src.from + Math.max(s, x[0] - 0.1), src.from + Math.min(e, x[1] + 0.15)]) : [];
-            return { from: src.from + s, to: src.from + e, label: ps.length > 1 ? (LABEL[p.kind] || 'desarrollo') : '', pieces };
+            return { from: src.from + s, to: src.from + e, label: ps.length > 1 && p.kind !== 'sum' ? (LABEL[p.kind] || 'desarrollo') : '', pieces };
           });
           return { title: c.title, reason: c.reason, parts };
         });
@@ -2114,6 +2381,9 @@
         msg('Listo: ' + n + ' clips (' + hms(+t) + ') en la carpeta "' + fol + '". Tu ' + (IS_AE ? 'composición' : 'secuencia') + ' original no cambió.' + (+flat < +n ? (IS_AE ? ' Algunos van anidados porque la composición tiene expresiones, 3D o capas enlazadas.' : ' Algunos van anidados porque la secuencia tiene varias pistas, efectos o velocidad cambiada.') : ''), 'ok');
       } catch (e) { msg(e.message || String(e), 'err'); } finally { lock(false); }
     };
+    const syncOut = () => { const o = $('clOut').value; document.querySelectorAll('.clSep').forEach((x) => { x.style.display = o === 'sum' ? 'none' : ''; }); document.querySelectorAll('.clSum').forEach((x) => { x.style.display = o === 'clips' ? 'none' : ''; });
+      $('clOutHint').textContent = { clips: 'Encuentra varios momentos y hace un video aparte con cada uno.', sum: 'Junta las mejores frases en un solo video con la duración que pidas. Ej.: de 1 minuto a 20 segundos.', both: 'Los clips separados y además el resumen.' }[o]; };
+    $('clOut').addEventListener('change', syncOut); syncOut();
     syncMode(); lock(false);
   })();
 

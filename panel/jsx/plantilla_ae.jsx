@@ -167,7 +167,7 @@
         // Resalte al centro: interlineado fijo -> el hueco visible entre renglones siempre es el mismo
         'var leadOn = lay == 3 && ranges.length > 0, lineSt = [], lineLd = [];',
         'if (leadOn) {',
-        '  var sz0 = cv(@tam@), szB = sz0 * esc, gp = sz0 * 0.22, lsArr = clean.split("\\r"), pos0 = 0, prevBig = false;',
+        '  var sz0 = cv(@tam@), szB = sz0 * esc, gp = sz0 * (0.22 - 0.4 * (cv(@junta@) - 100) / 100), lsArr = clean.split("\\r"), pos0 = 0, prevBig = false;',
         '  for (i = 0; i < lsArr.length; i++) {',
         '    var big = isB[pos0] === true;',
         '    lineSt.push(pos0);',
@@ -523,7 +523,7 @@
             tr.property("ADBE Position").expression = X(['var c = function (n) { return thisComp.layer("CONTROLES").effect(n); };', SP,
                 'var base = [thisComp.width * c(@posX@)(1) / 100, thisComp.height * c(@posY@)(1) / 100];',
                 'if (sp && !cen) {',
-                '  var C = thisComp.layer("TEXTO_CEN"), R = C.sourceRectAtTime(25, false), g = c(@tam@)(1) * 0.12;',
+                '  var C = thisComp.layer("TEXTO_CEN"), R = C.sourceRectAtTime(25, false), g = c(@tam@)(1) * (0.12 - 0.4 * (c(@junta@)(1) - 100) / 100);',
                 '  if (dd == 4) base = C.toComp([R.left + R.width / 2, R.top]) + [0, c(@tam@)(1) * 0.2 * c(@junta@)(1) / 100];',
                 '  else base = thisLayer.name == "TEXTO_DER" ? C.toComp([R.left + R.width, R.top]) + [0, -g] : C.toComp([R.left, R.top + R.height]) + [0, g];',
                 '}',
@@ -633,6 +633,41 @@
                      "glowI", "glowR", "sombra", "fOp", "fColor", "fMargen", "fRed", "junta"];
         for (var o = 0; o < order.length; o++) expose(fx().property(N[order[o]]).property(1), N[order[o]]);
         expose(txtProp("TIEMPOS"), N.tiempos);
+        })();
+
+        // Rendimiento: lo de cada estilo solo se calcula si ese estilo esta en uso (antes se calculaba todo en cada cuadro: 4 veces mas lento)
+        (function gateAll() {
+            var EST = 'Math.round(thisComp.layer("CONTROLES").effect("' + N.estilo + '")(1))', KAR = 'Math.round(thisComp.layer("CONTROLES").effect("' + N.kar + '")(1))', DIS = 'Math.round(thisComp.layer("CONTROLES").effect("' + N.dis + '")(1))', TEND = '(0.1 + (thisComp.layer("ENTRADA").text.sourceText.value.length * thisComp.layer("CONTROLES").effect("' + N.retraso + '")(1) / 2 + thisComp.layer("CONTROLES").effect("' + N.vel + '")(1)) * thisComp.frameDuration)';
+            function wrap(p, cond, off) { var ex = p.expression; if (ex) p.expression = "if (!(" + cond + ")) " + off + "; else {\n" + ex + "\n}"; }
+            function walk(g, cond) {
+                for (var i = 1; i <= g.numProperties; i++) {
+                    var p = g.property(i);
+                    if (p.propertyType !== PropertyType.PROPERTY) walk(p, cond);
+                    else if (p.expression && p.matchName != "ADBE Opacity") wrap(p, cond, "value");
+                }
+            }
+            var only = [["CURSOR_TEXTO", EST + " == 9"], ["SELECTOR", EST + " == 10"], ["CAJA_ENTRADA", EST + " == 11"], ["TIRAS", EST + " == 13 && time < 4"], ["PIXELES", EST + " == 14 && time < " + TEND], ["RESALTE", KAR + " == 1"]], i, l, o;
+            for (i = 0; i < only.length; i++) {
+                l = comp.layer(only[i][0]);
+                walk(l, only[i][1]);
+                o = l.property("ADBE Transform Group").property("ADBE Opacity");
+                if (o.expression) wrap(o, only[i][1], "0"); else o.expression = "(" + only[i][1] + ") ? 100 : 0;";
+            }
+            for (i = 0; i < ALL.length; i++) {
+                l = comp.layer(ALL[i][0]);
+                wrap(l.property("ADBE Mask Parade").property("Escritura").property("ADBE Mask Shape"), EST + " == 9 || " + EST + " == 10", "value");
+                if (ALL[i][0] == "MATE_RECORTE") {
+                    wrap(l.property("ADBE Text Properties").property("ADBE Text Document"), DIS + " == 4", '" "');
+                    l.property("ADBE Transform Group").property("ADBE Opacity").expression = "(" + DIS + " == 4) ? 100 : 0;";
+                } else {
+                    var ef = l.property("ADBE Effect Parade");
+                    for (o = 1; o <= ef.numProperties; o++) {
+                        var e = ef.property(o), z;
+                        if (e.name == "Pixel cuadros") for (z = 1; z <= 3; z++) wrap(e.property(z), EST + " == 14", z == 1 ? "0" : "1");
+                        if (e.name.indexOf("Neon") == 0) for (z = 1; z <= 5; z++) { if (e.property(z) && e.property(z).expression) wrap(e.property(z), EST + " == 12", e.property(z).value instanceof Array ? "value" : "0"); }
+                    }
+                }
+            }
         })();
 
         // reactivar expresiones que AE desactivo al crearlas antes que las capas a las que apuntan

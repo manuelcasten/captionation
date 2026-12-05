@@ -151,10 +151,25 @@ function sb_applyStyle(style, p) {
     return fail;
 }
 
+// la plantilla usa los estilos de texto por expresion, que solo existen en el motor JavaScript.
+// Con el motor antiguo (ExtendScript, comun en proyectos viejos) los subtitulos quedan como texto plano.
+// After fija el motor con el que RENDERIZA al abrir el proyecto: si se cambia con el proyecto abierto,
+// el script ya usa JavaScript pero el render sigue con el antiguo hasta guardar y volver a abrir.
+function sb_reopen() {
+    try {
+        if (!app.project.file) { app.project.save(); if (!app.project.file) return "err:Guarda el proyecto para poder volver a abrirlo."; }
+        else app.project.save();
+        var f = app.project.file;
+        app.open(f);
+        return "ok";
+    } catch (e) { return "err:" + e.toString(); }
+}
+function sb_jsEngine() { try { if (app.project.expressionEngine != "javascript-1.0") { app.project.expressionEngine = "javascript-1.0"; return 1; } } catch (e) {} return 0; }
 // a = { track, p, items: [{s: ticks, e: ticks, t: texto, tm: tiempos}] }
 function sb_insert(a) {
     var c = sb_aeComp();
     if (!c) return "err:Abre (haz clic en la linea de tiempo de) la composicion que quieres subtitular.";
+    var eng = sb_jsEngine();
     app.beginUndoGroup("Captionation: insertar subtitulos");
     try {
         var T = sb_ensureTemplates(c);
@@ -181,7 +196,7 @@ function sb_insert(a) {
             } catch (eI) { errs.push(String(it.t).substr(0, 30) + ": " + eI.toString()); }
         }
         app.endUndoGroup();
-        return "ok:" + n + "|" + errs.join("; ") + "|" + ff;
+        return "ok:" + n + "|" + errs.join("; ") + "|" + ff + "|" + eng;
     } catch (e) { app.endUndoGroup(); return "err:" + e.toString(); }
 }
 
@@ -231,11 +246,12 @@ function sb_restyle(a) {
     try {
         var style = sb_findItem(SB_STYLE, CompItem);
         if (!style) return "err:Todavia no hay subtitulos de Captionation en este proyecto.";
+        var eng = sb_jsEngine();
         app.beginUndoGroup("Captionation: estilo");
         var ff = sb_applyStyle(style, a.p);
         app.endUndoGroup();
         var c = sb_aeComp();
-        return "ok:" + (c ? sb_countCaps(c) : 0) + "||" + ff;
+        return "ok:" + (c ? sb_countCaps(c) : 0) + "||" + ff + "|" + eng;
     } catch (e) { return "err:" + e.toString(); }
 }
 function sb_restyleAt(a) { var r = sb_restyle(a); return r.indexOf("ok:") === 0 ? "ok" : r; }

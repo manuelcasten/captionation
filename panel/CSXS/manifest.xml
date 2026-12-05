@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<ExtensionManifest Version="7.0" ExtensionBundleId="com.subtitulosbold" ExtensionBundleVersion="4.5.0" ExtensionBundleName="Captionation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<ExtensionManifest Version="7.0" ExtensionBundleId="com.subtitulosbold" ExtensionBundleVersion="4.6.0" ExtensionBundleName="Captionation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <ExtensionList>
-    <Extension Id="com.subtitulosbold.panel" Version="4.5.0" />
+    <Extension Id="com.subtitulosbold.panel" Version="4.6.0" />
   </ExtensionList>
   <ExecutionEnvironment>
     <HostList>

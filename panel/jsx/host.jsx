@@ -249,3 +249,77 @@ function sb_exportAudio(outPath, useInOut) {
         return "err:Premiere no genero el audio (" + r + ").";
     } catch (e) { return "err:" + e.toString(); }
 }
+
+// ---------- modo rapido: subtitulos dibujados por el panel como imagenes transparentes ----------
+// a = { track, bin, fps, segs: [{ t: segundos, path, n: cuadros, seq: true = secuencia numerada }] }
+function sb_fastPlace(a) {
+    try {
+        var seq = app.project.activeSequence; if (!seq) return "err:Abre una secuencia.";
+        var tr = seq.videoTracks[a.track]; if (!tr) return "err:No existe la pista V" + (a.track + 1) + ".";
+        var root = app.project.rootItem, bin = null, i, k;
+        for (i = 0; i < root.children.numItems; i++) if (root.children[i].name == a.bin && root.children[i].type == ProjectItemType.BIN) bin = root.children[i];
+        if (!bin) bin = root.createBin(a.bin);
+        var n = 0, fd = 1 / a.fps, stills = [], byName = {};
+        for (i = 0; i < a.segs.length; i++) if (!a.segs[i].seq) stills.push(a.segs[i].path);
+        if (stills.length) app.project.importFiles(stills, true, bin, false);
+        for (k = 0; k < bin.children.numItems; k++) byName[bin.children[k].name] = bin.children[k];
+        for (i = 0; i < a.segs.length; i++) {
+            var g = a.segs[i], base = g.path.replace(/^.*[\\\/]/, ""), it = null;
+            if (g.seq) { app.project.importFiles([g.path], true, bin, true); for (k = bin.children.numItems - 1; k >= 0; k--) if (bin.children[k].name == base) { it = bin.children[k]; break; } }
+            else it = byName[base] || null;
+            if (!it) continue;
+            if (g.seq) { try { var fi = it.getFootageInterpretation(); fi.frameRate = a.fps; it.setFootageInterpretation(fi); } catch (e1) {} }
+            else { try { it.setInPoint(0, 4); it.setOutPoint(g.n * fd, 4); } catch (e2) {} }
+            tr.overwriteClip(it, g.t);
+            // el final exacto en ticks: con la duracion en segundos Premiere redondea hacia abajo y deja huecos (parpadeo)
+            if (g.ek) {
+                for (k = tr.clips.numItems - 1; k >= 0; k--) {
+                    var pc = tr.clips[k];
+                    if (pc.name == base && Math.abs(pc.start.seconds - g.t) < 0.6 / a.fps) { try { var te = new Time(); te.ticks = g.ek; pc.end = te; } catch (e3) {} break; }
+                }
+            }
+            n++;
+        }
+        return "ok:" + n;
+    } catch (e) { return "err:" + e.toString(); }
+}
+// quita los subtitulos rapidos (clips cpf_) de esa pista en ese tramo, para generarlos de nuevo
+function sb_fastClear(a) {
+    try {
+        var seq = app.project.activeSequence, tr = seq.videoTracks[a.track], n = 0, k;
+        if (!tr) return "ok:0";
+        for (k = tr.clips.numItems - 1; k >= 0; k--) { var c = tr.clips[k]; if (/^cpf_/.test(c.name) && c.end.seconds > a.t0 - 0.01 && c.start.seconds < a.t1 + 0.01) { c.remove(false, false); n++; } }
+        return "ok:" + n;
+    } catch (e) { return "err:" + e.toString(); }
+}
+
+// imagenes del modo rapido que ya no usa ninguna secuencia: se quitan del proyecto.
+// Devuelve las carpetas de generacion ("...\\Captionation subtitulos\\...\\<secuencia>_<fecha>") que quedaron sin uso y las que se siguen usando.
+function sb_fastCleanup(a) {
+    try {
+        var used = {}, drop = {}, keep = {}, gone = [], i, t, k, root = app.project.rootItem, bin = null;
+        var GEN = /^(.*[\\\/]Captionation subtitulos[\\\/](?:[^\\\/]+[\\\/])*?[^\\\/]+_\d{14})/;
+        for (i = 0; i < app.project.sequences.numSequences; i++) {
+            var sq = app.project.sequences[i];
+            for (t = 0; t < sq.videoTracks.numTracks; t++) {
+                var tr = sq.videoTracks[t];
+                for (k = 0; k < tr.clips.numItems; k++) { var c = tr.clips[k]; if (/^cpf_/.test(c.name)) { try { used[c.projectItem.nodeId] = 1; var um = String(c.projectItem.getMediaPath()).match(GEN); if (um) keep[um[1]] = 1; } catch (e1) {} } }
+            }
+        }
+        for (i = 0; i < root.children.numItems; i++) if (root.children[i].name == a.bin && root.children[i].type == ProjectItemType.BIN) bin = root.children[i];
+        if (bin) {
+            for (k = bin.children.numItems - 1; k >= 0; k--) {
+                var it = bin.children[k]; if (it.type == ProjectItemType.BIN) continue;
+                var p = ""; try { p = it.getMediaPath(); } catch (e2) {}
+                var m = p.match(GEN);
+                if (!m) continue;
+                if (used[it.nodeId]) keep[m[1]] = 1; else { gone.push(it); drop[m[1]] = 1; }
+            }
+            if (gone.length) { var tmp = bin.createBin("_quitar"); for (k = 0; k < gone.length; k++) { try { gone[k].moveBin(tmp); } catch (e3) {} } try { tmp.deleteBin(); } catch (e4) {} }
+        }
+        var d = [], kp = [], x;
+        for (x in drop) if (!keep[x]) d.push(x);
+        for (x in keep) kp.push(x);
+        return sb_toJSON({ ok: true, n: gone.length, drop: d, keep: kp });
+    } catch (e) { return sb_toJSON({ ok: false, err: e.toString() }); }
+}

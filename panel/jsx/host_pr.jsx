@@ -308,9 +308,12 @@ function pr_keys(p, inn, list, hold) {
     }
 }
 function pr_clear(p, v) { try { if (p.isTimeVarying()) { p.setTimeVarying(false); p.setValue(v, true); } } catch (e) {} }
+function pr_again(seq, clip) { var v, i, t; for (v = 0; v < seq.videoTracks.numTracks; v++) { t = seq.videoTracks[v].clips; for (i = 0; i < t.numItems; i++) if (t[i].nodeId == clip.nodeId) return t[i]; } return null; }
 function pr_fx(seq, clip, names) { // agrega un efecto por QE (el nombre depende del idioma)
     app.enableQE();
-    var q = qe.project.getActiveSequence(), v, i, n0 = clip.components.numItems, j;
+    var q = qe.project.getActiveSequence(), v, i, n0 = {}, j, mn;
+    for (j = 2; j < clip.components.numItems; j++) for (v = 0; v < names.length; v++) if (clip.components[j].displayName == names[v]) { pr_neutral(clip.components[j]); return clip.components[j]; }
+    for (j = 0; j < clip.components.numItems; j++) { mn = clip.components[j].matchName; n0[mn] = (n0[mn] || 0) + 1; }
     for (v = 0; v < seq.videoTracks.numTracks; v++) for (i = 0; i < seq.videoTracks[v].clips.numItems; i++) if (seq.videoTracks[v].clips[i].nodeId == clip.nodeId) {
         var qt = q.getVideoTrackAt(v), it = null;
         for (j = 0; j < qt.numItems; j++) { var z = qt.getItemAt(j); if (z && z.type == "Clip" && z.start.ticks == clip.start.ticks) it = z; }
@@ -318,12 +321,49 @@ function pr_fx(seq, clip, names) { // agrega un efecto por QE (el nombre depende
         for (j = 0; j < names.length; j++) { var ef = qe.project.getVideoEffectByName(names[j]); if (ef && ef.name) { it.addVideoEffect(ef); break; } }
         // el clip cambia de referencia: se vuelve a leer
         var c2 = seq.videoTracks[v].clips[i];
-        if (c2.components.numItems > n0) return c2.components[2] || c2.components[c2.components.numItems - 1];
+        // en textos y plantillas el efecto NO queda al final ni siempre en el mismo lugar: se busca el que aparecio
+        var n1 = {}, hit = null;
+        for (j = 0; j < c2.components.numItems; j++) { mn = c2.components[j].matchName; n1[mn] = (n1[mn] || 0) + 1; }
+        for (j = 0; j < c2.components.numItems; j++) {
+            mn = c2.components[j].matchName;
+            if (n1[mn] <= (n0[mn] || 0)) continue;
+            var busy = false; try { for (var pz = 0; pz < Math.min(4, c2.components[j].properties.numItems); pz++) if (c2.components[j].properties[pz].isTimeVarying()) busy = true; } catch (eB) {}
+            if (!busy) hit = c2.components[j];
+        }
+        return hit;
     }
     return null;
 }
-var PR_LAND = { trails: 0.75, streak: 0.6, lines: 0.7, arcs: 0.8, load: 2.2, wave: 0, blocks: 0, cursor: 1.15, burst: 0, slash: 0.12, arrow: 1.0, mark: 0.6, wipe: 0.5 };
+var PR_LAND = { trails: 0.75, streak: 0.6, lines: 0.7, arcs: 0.8, load: 2.2, wave: 0, blocks: 0, cursor: 1.15, burst: 0, slash: 0.12, arrow: 1.0, mark: 0.6, wipe: 0.5, spark: 0.1 };
 // a: {name, color:[r,g,b], dur, stagger, dir, role, dir0 (carpeta de plantillas)}
+// un subtitulo nuestro ya trae estas entradas dentro: se cambia su estilo en vez de agregar efectos
+var PR_EST = { neon: 12, flick: 13, drop: 6, stretch: 8, write: 9, select: 10, boxes: 11, pixel: 14 };
+function pr_param(c, rx) { var m = null, i; try { m = c.getMGTComponent(); } catch (e) {} if (!m) return null; for (i = 0; i < m.properties.numItems; i++) if (rx.test(m.properties[i].displayName)) return m.properties[i]; return null; }
+function pr_ownSub(c, name, a) {
+    if (!PR_EST[name]) return false;
+    var p = pr_param(c, /^Estilo entrada/);
+    if (!p || !pr_param(c, /^Recorte: juntar/)) return false; // plantilla anterior: no trae estos estilos
+    p.setValue(PR_EST[name], true);
+    var k = pr_param(c, /^Color caja/); if (k && a.color) k.setColorValue(255, a.color[0], a.color[1], a.color[2], true);
+    var d = pr_param(c, /^Velocidad entrada/); if (d && a.dur) d.setValue(a.dur, true);
+    return true;
+}
+// texto del grafico elegido: {t, s, e, tr} para convertirlo en titulo
+function pr_text() {
+    try {
+        var seq = app.project.activeSequence, s = pr_sel(seq), i, j, k;
+        for (i = 0; i < s.length; i++) for (j = 0; j < s[i].components.numItems; j++) if (s[i].components[j].matchName == "AE.ADBE Text") {
+            var ps = s[i].components[j].properties;
+            for (k = 0; k < ps.numItems; k++) {
+                var v = ""; try { v = String(ps[k].getValue()); } catch (e1) { continue; }
+                var m = /"mText":"((?:[^"\\]|\\.)*)"/.exec(v) || /"textEditValue":"((?:[^"\\]|\\.)*)"/.exec(v);
+                if (m) return "ok:" + sb_toJSON({ t: eval('"' + m[1] + '"'), s: s[i].start.ticks, e: s[i].end.ticks, id: s[i].nodeId });
+            }
+        }
+    } catch (e) {}
+    return "no";
+}
+function pr_hide(id) { try { var sq = app.project.activeSequence, v, i; for (v = 0; v < sq.videoTracks.numTracks; v++) for (i = 0; i < sq.videoTracks[v].clips.numItems; i++) if (sq.videoTracks[v].clips[i].nodeId == id) { sq.videoTracks[v].clips[i].disabled = true; return "ok"; } } catch (e) {} return "no"; }
 function pr_anim(name, a) {
     try {
         var seq = app.project.activeSequence;
@@ -334,6 +374,8 @@ function pr_anim(name, a) {
             if (!sel.length) return "err:Selecciona uno o mas clips (texto, imagen o video) en la linea de tiempo.";
             sel.sort(function (p, q) { return p.start.seconds - q.start.seconds; });
             for (i = 0; i < sel.length; i++) {
+                if (pr_ownSub(sel[i], name, a)) { n++; continue; }
+                pr_reset(sel[i]);
                 var c = sel[i], m = pr_motion(c), o = pr_opac(c), inn = c.inPoint.seconds + i * a.stagger * fd, r, s0, p0, k;
                 if (!m || !o) continue;
                 if (ph > c.start.seconds + 0.01 && ph < c.end.seconds - 0.1) inn = c.inPoint.seconds + (ph - c.start.seconds) + i * a.stagger * fd;
@@ -342,6 +384,9 @@ function pr_anim(name, a) {
                 else if (name == "neon") {
                     pr_keys(o, inn, [[0, 0], [D * 0.15, 80], [D * 0.25, 30], [D * 0.4, 100]]);
                     var b = pr_fx(seq, c, ["Gaussian Blur (Legacy)", "Desenfoque gaussiano (heredado)", "Gaussian Blur", "Desenfoque gaussiano"]); if (b) pr_keys(b.properties[0], inn, [[0, 40], [D, 0]]);
+                    c = pr_again(seq, c) || c;
+                    var gw = pr_fx(seq, c, ["Alpha Glow", "Resplandor alfa"]); // halo del color elegido (se ve en texto y en imagenes con transparencia)
+                    if (gw) { try { gw.properties[2].setColorValue(255, a.color[0], a.color[1], a.color[2], true); gw.properties[3].setColorValue(255, a.color[0], a.color[1], a.color[2], true); } catch (eG) {} pr_keys(gw.properties[0], inn, [[0, 90], [D * 0.8, 70], [D * 2, 0]]); try { pr_keys(gw.properties[1], inn, [[0, 255], [D * 2, 120]]); } catch (eG2) {} }
                 } else if (name == "drop") {
                     p0 = m.properties[0].getValue(); var sgn = a.dir == "b" ? 1 : -1;
                     pr_keys(m.properties[0], inn, [[0, [p0[0], p0[1] + sgn * 1.1]], [D * 0.45, p0], [D * 0.6, [p0[0], p0[1] + sgn * 0.07]], [D * 0.75, p0], [D * 0.87, [p0[0], p0[1] + sgn * 0.02]], [D, p0]]);
@@ -353,7 +398,15 @@ function pr_anim(name, a) {
                     var IX = { l: 2, r: 0, t: 3, b: 1 }; pr_keys(cr.properties[IX[a.dir] === undefined ? 2 : IX[a.dir]], inn, [[0, 100], [D, 0]]);
                 } else if (name == "pixel") {
                     var mo = pr_fx(seq, c, ["Mosaic (Legacy)", "Mosaico (heredado)", "Mosaic", "Mosaico"]); if (!mo) return "err:No encontre el efecto Mosaico en tu Premiere.";
-                    pr_keys(mo.properties[0], inn, [[0, 8], [D, 190]]); pr_keys(mo.properties[1], inn, [[0, 8], [D, 190]]); pr_keys(o, inn, [[0, 0], [D * 0.3, 100]]);
+                    pr_keys(mo.properties[0], inn, [[0, 8], [D * 0.9, 190], [D, 4000]]); pr_keys(mo.properties[1], inn, [[0, 8], [D * 0.9, 190], [D, 4000]]); pr_keys(o, inn, [[0, 0], [D * 0.3, 100]]);
+                } else if ((a.kind || "fan") == "fan") { // cascada: de chica a grande, la ultima delante
+                    var nn = sel.length, fc = nn > 1 ? i / (nn - 1) : 1, sg = a.dir == "r" ? -1 : 1, bg = Math.min(W, H) * 0.46, ss = bg * (nn > 1 ? 0.4 + 0.6 * Math.pow(fc, 1.15) : 1), pw = 0, ph2 = 0;
+                    try { var md = String(c.projectItem.getProjectColumnsMetadata() + c.projectItem.getProjectMetadata()), mm = /(\d{2,5})\s*x\s*(\d{2,5})/.exec(md); if (mm) { pw = +mm[1]; ph2 = +mm[2]; } } catch (eP) {}
+                    s0 = pw ? ss / Math.max(pw, ph2) * 100 : m.properties[1].getValue() * (0.4 + 0.6 * fc);
+                    p0 = nn > 1 ? [0.5 + sg * bg * (-0.62 + 1.05 * Math.pow(fc, 0.85)) / W, 0.5 + bg * (-0.95 + 1.55 * Math.pow(fc, 1.25)) / H] : m.properties[0].getValue();
+                    var rz = nn > 1 ? sg * (-13 + 30 * fc) : 0; inn += D * 0.35 + (a.stagger ? 0 : i * 3 * fd);
+                    try { m.properties[0].setTimeVarying(false); m.properties[0].setValue(p0, true); } catch (eQ) {}
+                    pr_keys(m.properties[1], inn, [[0, 0], [D * 0.45, s0 * 1.07], [D * 0.9, s0]]); pr_keys(m.properties[4], inn, [[0, rz - sg * 24], [D, rz]]); pr_keys(o, inn, [[0, 0], [fd, 100]], true);
                 } else {
                     p0 = m.properties[0].getValue(); s0 = m.properties[1].getValue(); var sx = a.dir == "r" ? 1 : -1, rot = m.properties[4];
                     pr_keys(m.properties[0], inn, [[0, [p0[0] + sx * 0.9, p0[1] + 0.15]], [D * 0.7, [p0[0] - sx * 0.02, p0[1]]], [D, p0]]);
@@ -385,6 +438,36 @@ function pr_anim(name, a) {
     } catch (e) { return "err:" + e.toString() + (e.line ? " (linea " + e.line + ")" : ""); }
 }
 // quita los fotogramas clave de entrada y las plantillas elegidas
+// efecto nuestro en valores que no cambian nada (Premiere no deja quitar un solo efecto por script)
+function pr_neutral(cc) {
+    var mn = String(cc.matchName), n = Math.min(4, cc.properties.numItems), q, v;
+    if (!/Crop|Mosaic|Gaussian|Glow/i.test(mn)) return;
+    for (q = 0; q < n; q++) {
+        v = null; // (sin ternarios encadenados: ExtendScript los evalua mal)
+        if (/Mosaic/i.test(mn)) { if (q < 2) v = 4000; }
+        else if (/Glow|Gaussian/i.test(mn)) { if (q == 0) v = 0; }
+        else v = 0;
+        try { if (cc.properties[q].isTimeVarying()) cc.properties[q].setTimeVarying(false); if (v !== null) cc.properties[q].setValue(v, true); } catch (e) {}
+    }
+}
+// lugar original de cada clip (para volver a el al cambiar o quitar la animacion)
+function pr_origFile() { var d = new Folder(Folder.userData.fsName + "/Captionation"); if (!d.exists) d.create(); return new File(d.fsName + "/pr_orig.txt"); }
+function pr_origAll() { var f = pr_origFile(), o = {}, l, p; if (!f.exists) return o; f.encoding = "UTF-8"; f.open("r"); while (!f.eof) { l = f.readln(); p = l.indexOf("="); if (p > 0) o[l.slice(0, p)] = l.slice(p + 1); } f.close(); return o; }
+function pr_origSave(o) { var f = pr_origFile(), k, n = 0, L = []; for (k in o) if (o.hasOwnProperty(k)) L.push(k + "=" + o[k]); if (L.length > 3000) L = L.slice(L.length - 3000); f.encoding = "UTF-8"; f.open("w"); f.write(L.join(String.fromCharCode(10))); f.close(); }
+function pr_animated(c) { var m = pr_motion(c), o = pr_opac(c), k; try { if (o && o.isTimeVarying()) return true; if (m) for (k = 0; k < 6; k++) if (k != 3 && m.properties[k].isTimeVarying()) return true; } catch (e) {} return false; }
+function pr_origKey(c) { var p = app.project.path || ""; return String(p.length) + p.slice(-40).replace(/[=\s]/g, "_") + "|" + c.nodeId; }
+function pr_reset(c) {
+    var m = pr_motion(c), o = pr_opac(c), k, all = pr_origAll(), key = pr_origKey(c), st = all[key], v = null;
+    if (st) try { v = eval("(" + st + ")"); } catch (eS) { v = null; }
+    if (!pr_animated(c)) { // sin animacion: lo que hay ahora es el original
+        try { all[key] = sb_toJSON({ p: m.properties[0].getValue(), s: m.properties[1].getValue(), w: m.properties[2].getValue(), u: m.properties[3].getValue(), r: m.properties[4].getValue(), a: m.properties[5].getValue(), o: o ? o.getValue() : 100 }); pr_origSave(all); } catch (eO) {}
+        v = null;
+    }
+    if (o) pr_clear(o, v ? v.o : 100);
+    if (m) for (k = 0; k < 6; k++) if (k != 3) { var p = m.properties[k]; try { if (p.isTimeVarying()) { var ks = p.getKeys(), lv = p.getValueAtKey(ks[ks.length - 1]); p.setTimeVarying(false); p.setValue(lv, true); } } catch (e1) {} }
+    if (v && m) { try { m.properties[3].setValue(v.u, true); } catch (e4) {} var I = { p: 0, s: 1, w: 2, r: 4, a: 5 }; for (k in I) try { m.properties[I[k]].setValue(v[k], true); } catch (e5) {} }
+    for (k = c.components.numItems - 1; k >= 2; k--) pr_neutral(c.components[k]);
+}
 function pr_unanim() {
     try {
         var seq = app.project.activeSequence, sel = pr_sel(seq), n = 0;
@@ -392,10 +475,7 @@ function pr_unanim() {
         for (var i = 0; i < sel.length; i++) {
             var c = sel[i];
             if (/^CAN /.test(c.name)) { c.remove(false, false); n++; continue; }
-            var m = pr_motion(c), o = pr_opac(c), k;
-            if (o) pr_clear(o, 100);
-            if (m) for (k = 0; k < 5; k++) if (k != 3) { var p = m.properties[k]; try { if (p.isTimeVarying()) { var ks = p.getKeys(), lv = p.getValueAtKey(ks[ks.length - 1]); p.setTimeVarying(false); p.setValue(lv, true); } } catch (e1) {} }
-            for (k = 2; k < c.components.numItems; k++) { var cc = c.components[k]; if (/Crop|Mosaic|Gaussian/i.test(cc.matchName)) { for (var q = 0; q < Math.min(4, cc.properties.numItems); q++) try { if (cc.properties[q].isTimeVarying()) { cc.properties[q].setTimeVarying(false); cc.properties[q].setValue(/Mosaic/i.test(cc.matchName) ? 190 : 0, true); } } catch (e2) {} } }
+            pr_reset(c);
             n++;
         }
         return "ok:" + n;

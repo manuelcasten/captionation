@@ -27,7 +27,7 @@ function pa_link(g, col, st) {
 }
 function pa_make(id, anim, o, W, H) {
     var nm = "CAN " + id + (H > W ? " V" : " H"), c = pa_comp(nm, W, H), L = null, i, r, st = { n: 0, x: 0 };
-    var need = o.role == "trans" || anim == "trails" || anim == "arcs";
+    var need = o.role == "trans" || anim == "trails" ;
     if (need) { L = c.layers.addSolid([0, 0, 0], "BASE", W, H, 1, 4); }
     c.time = 0;
     for (i = 1; i <= c.numLayers; i++) c.layer(i).selected = need;
@@ -51,7 +51,7 @@ function pa_find(nm) { for (var i = 1; i <= app.project.numItems; i++) if (app.p
 function pa_all() {
     var T = [["trails", "trails", { role: "free", path: "azar" }], ["streak", "streak", { role: "free", path: "ola" }], ["lines", "lines", { role: "free", dir: "l" }], ["arcs", "arcs", { role: "free" }],
         ["load", "load", { role: "free", kind: "round" }], ["wave", "wave", { role: "free" }], ["blocks", "blocks", { role: "free", dir: "lt" }], ["cursor", "cursor", { role: "free", kind: "arrow" }],
-        ["burst", "burst", { role: "free", kind: "dia" }], ["slash", "slash", { role: "free", dir: "l" }], ["arrow", "arrow", { role: "free", dir: "l" }], ["mark", "mark", { role: "free", kind: "circle" }], ["wipe", "wipe", { role: "free", dir: "l" }],
+        ["burst", "burst", { role: "free", kind: "dia" }], ["slash", "slash", { role: "free", dir: "l" }], ["arrow", "arrow", { role: "free", dir: "l" }], ["mark", "mark", { role: "free", kind: "circle" }], ["wipe", "wipe", { role: "free", dir: "l" }], ["spark", "spark", { role: "free" }], ["spark_t", "spark", { role: "trans" }],
         ["trails_t", "trails", { role: "trans", path: "azar" }], ["lines_t", "lines", { role: "trans", dir: "l" }], ["arcs_t", "arcs", { role: "trans" }], ["wave_t", "wave", { role: "trans" }],
         ["blocks_t", "blocks", { role: "trans", dir: "lt" }], ["burst_t", "burst", { role: "trans", kind: "dia" }], ["slash_t", "slash", { role: "trans", dir: "l" }], ["wipe_t", "wipe", { role: "trans", dir: "l" }]];
     var F = [[1080, 1920], [1920, 1080]], i, f, names = [], e;

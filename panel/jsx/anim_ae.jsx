@@ -439,21 +439,46 @@ function cpt_wordRects(X, L, t) {
 
 // Capturas: abanico con esquinas redondeadas y una linea de luz que las revela
 function cpt_shots(X) {
+    var fanK = !X.kind || X.kind == "fan"; if (fanK) { X.sel = X.sel.slice(0); X.sel.sort(function (p, q) { return q.index - p.index; }); } // la de mas arriba es la grande
     var u = cpt_union(X), n = X.sel.length, i, sgn = X.dir == "r" ? -1 : 1, rest = Math.max(0, X.c.duration - X.fd);
     var C = cpt_null(X, cpt_uniqueName(X, "Control capturas"), [u.cx, u.cy]);
+    // acomodo: donde termina cada una
+    var lay = X.kind || "fan", mw = 0, mh = 0, B = [], T = [], z = 1, Z = [], big = Math.min(X.c.width, X.c.height) * 0.46 * X.sc;
+    for (i = 0; i < n; i++) { B.push(cpt_bounds(X.sel[i], X.t0)); mw = Math.max(mw, B[i].w); mh = Math.max(mh, B[i].h); }
     for (i = 0; i < n; i++) {
-        var L = X.sel[i], t = X.t0 + i * Math.max(X.stag, X.fd * 3), D = X.D, b = cpt_bounds(L, t), r = cpt_rect(L, t), lc = [r.left + r.width / 2, r.top + r.height / 2];
+        var f = n > 1 ? i / (n - 1) - 0.5 : 0, an = -Math.PI / 2 + i / n * Math.PI * 2;
+        if (lay == "row") T.push([f * (n - 1) * mw * 1.06, 0, 0]);
+        else if (lay == "col") T.push([0, f * (n - 1) * mh * 1.06, 0]);
+        else if (lay == "stack") T.push([f * mw * 0.06, f * mh * 0.06, f * 10 + (X.R() - 0.5) * 8]);
+        else if (lay == "stairs") T.push([f * (n - 1) * mw * 0.45, f * (n - 1) * mh * 0.4, 0]);
+        else if (lay == "arch") T.push([f * (n - 1) * mw * 0.8, f * f * mh * 1.2 - mh * 0.15, f * 36]);
+        else if (lay == "circle") { var rr = Math.max(mw, mh) * Math.max(0.75, n * 0.24); T.push([Math.cos(an) * rr, Math.sin(an) * rr, 0]); }
+        else if (fanK) { var fc = n > 1 ? i / (n - 1) : 1, sz = big * (n > 1 ? 0.4 + 0.6 * Math.pow(fc, 1.15) : 1); Z.push(sz / Math.max(B[i].w, B[i].h)); T.push(n > 1 ? [sgn * big * (-0.62 + 1.05 * Math.pow(fc, 0.85)), big * (-0.95 + 1.55 * Math.pow(fc, 1.25)), sgn * (-13 + 30 * fc)] : [0, 0, sgn * 8]); }
+        else T.push(null);
+    }
+    if (T[0]) { // que quepa en el cuadro
+        var hx = 0, hy = 0, xs = [], ys = []; for (i = 0; i < n; i++) { var qw = Z[i] ? B[i].w * Z[i] : mw, qh = Z[i] ? B[i].h * Z[i] : mh, qc = Math.abs(Math.cos(T[i][2] * Math.PI / 180)), qs = Math.abs(Math.sin(T[i][2] * Math.PI / 180)); var ax = (qw * qc + qh * qs) / 2, ay = (qw * qs + qh * qc) / 2; xs.push(T[i][0] - ax, T[i][0] + ax); ys.push(T[i][1] - ay, T[i][1] + ay); }
+        var x0 = Math.min.apply(null, xs), x9 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y9 = Math.max.apply(null, ys); hx = (x9 - x0) / 2; hy = (y9 - y0) / 2;
+        if (fanK) for (i = 0; i < n; i++) { T[i][0] -= (x0 + x9) / 2; T[i][1] -= (y0 + y9) / 2; } else { hx = Math.max(-x0, x9); hy = Math.max(-y0, y9); }
+        var cx0 = X.c.width / 2, cy0 = X.c.height / 2; z = Math.min(1, cx0 * 0.9 / hx, cy0 * 0.9 / hy); cpt_tr(C, "Position").setValue([cx0, cy0]);
+    }
+    var ways = { trazo: 1, recta: 1, curva: 1, arriba: 1, abajo: 1, zoom: 1 }, way = ways[X.path] ? X.path : (fanK ? "trazo" : "recta"), zBase = z;
+    for (i = 0; i < n; i++) {
+        var L = X.sel[i], t = X.t0 + (way == "trazo" ? X.D * 0.35 : 0) + i * Math.max(X.stag, X.fd * 3), D = X.D, b = cpt_bounds(L, t), r = cpt_rect(L, t), lc = [r.left + r.width / 2, r.top + r.height / 2];
         var N = cpt_null(X, cpt_uniqueName(X, "Captura"), [b.cx, b.cy]);
         N.parent = C;
         cpt_mark(X, L);
         cpt_parentTo(X, L, N);
         var fan = (n > 1 ? (i / (n - 1) - 0.5) * 2 : 0) * (7 + X.R() * 5) + (X.R() - 0.5) * 3, rad = Math.min(r.width, r.height) * 0.09;
+        if (Z[i]) z = zBase * Z[i];
         // marco redondeado + barrido
         var m = cpt_mask(X, L, cpt_round(r.left, r.top, r.left + r.width, r.top + r.height, rad));
+        if (way != "trazo") {
         var ms = cpt_mask(X, L, cpt_box(r.left, r.top, r.left + r.width, r.top + r.height));
         ms.maskMode = MaskMode.INTERSECT;
         var A = sgn > 0 ? cpt_box(r.left, r.top, r.left + 1, r.top + r.height) : cpt_box(r.left + r.width - 1, r.top, r.left + r.width, r.top + r.height);
         cpt_keys(ms.property("ADBE Mask Shape"), [[t, A], [t + D * 0.6, cpt_box(r.left, r.top, r.left + r.width, r.top + r.height)]], [60, 30]);
+        } else cpt_halo(X, L, "luz", 60 * X.k, [[t, 255], [t + D * 0.5, 230], [t + D * 1.8, 0]]);
         cpt_fade(X, L, [[0, 0], [t, 100]], "hold"); // invisible antes de entrar
         // linea de luz que dibuja el contorno (justo encima de su imagen)
         var S = cpt_shape(X, "Luz captura", t, t + D * 1.6);
@@ -461,18 +486,41 @@ function cpt_shots(X) {
         var wd = Math.max(r.width, r.height) * 0.014 * X.w, g = cpt_group(S, "Contorno", { shapes: [cpt_round(r.left, r.top, r.left + r.width, r.top + r.height, rad)], stroke: X.col, width: wd, trim: true });
         cpt_keys(cpt_trimEnd(g), [[t, 0], [t + D * 0.9, 100]], [50, 40]);
         cpt_keys(cpt_trimStart(g), [[t + D * 0.45, 0], [t + D * 1.5, 100]], [50, 40]);
+        if (fanK) { var bd = cpt_shape(X, "Borde captura", way == "trazo" ? t : t + D * 0.6, X.c.duration); bd.parent = L; cpt_tr(bd, "Position").setValue([0, 0]); cpt_tr(bd, "Scale").setValue([100, 100]); cpt_tr(bd, "Rotate Z").setValue(0); cpt_group(bd, "Borde", { shapes: [cpt_round(r.left, r.top, r.left + r.width, r.top + r.height, rad)], stroke: [1, 1, 1], width: Math.max(r.width, r.height) * 0.016 }); bd.moveBefore(L); }
         var xl = sgn > 0 ? r.left : r.left + r.width, xr = sgn > 0 ? r.left + r.width : r.left;
+        if (way != "trazo") {
         var g2 = cpt_group(S, "Barra", { shapes: [cpt_path([[0, r.top], [0, r.top + r.height]], false, false)], stroke: X.col, width: wd * 1.4 });
         cpt_keys(cpt_gt(g2, "Position"), [[t, [xl, 0]], [t + D * 0.6, [xr, 0]]], [60, 30]);
         cpt_keys(cpt_gt(g2, "Group Opacity"), [[t, 100], [t + D * 0.55, 100], [t + D * 0.7, 0]], null);
+        }
         S.moveBefore(L);
         cpt_fx(S, "ADBE Drop Shadow", "CPT shots halo", { 1: X.col, 2: 220, 4: 0, 5: 40 * X.k });
         S.motionBlur = false;
         // entrada (en el nulo: no se toca la transformacion de la captura)
         var pn = cpt_tr(N, "Position"), p0 = pn.value;
-        cpt_keys(pn, [[t, [p0[0] - sgn * b.w * 0.45, p0[1] + b.h * 0.1]], [t + D, [p0[0], p0[1]]]], [80, 20]);
-        cpt_keys(cpt_tr(N, "Rotate Z"), [[t, fan - sgn * 14], [t + D, fan]], [80, 20]);
-        cpt_keys(cpt_tr(N, "Scale"), [[t, [80, 80]], [t + D, [100, 100]]], [80, 20]);
+        var e1 = T[i] ? [T[i][0] * zBase + 50, T[i][1] * zBase + 50] : [p0[0], p0[1]], e0, zs = 100 * z; // 50 = ancla del nulo
+        fan = T[i] ? T[i][2] : 0;
+        if (way == "arriba") e0 = [e1[0], e1[1] - b.h * 0.8]; else if (way == "abajo") e0 = [e1[0], e1[1] + b.h * 0.8]; else if (way == "zoom" || way == "trazo") e0 = e1; else if (way == "curva") e0 = [e1[0] - sgn * b.w * 1.1, e1[1] + b.h * 0.7]; else e0 = [e1[0] - sgn * b.w * 0.45, e1[1] + b.h * 0.1];
+        cpt_keys(pn, way == "zoom" || way == "trazo" ? [[t, e1], [t + D, e1]] : [[t, e0], [t + D, e1]], [80, 20]);
+        if (way == "curva") { try { pn.setSpatialTangentsAtKey(1, [0, 0, 0], [0, -b.h * 0.9, 0]); pn.setSpatialTangentsAtKey(2, [-sgn * b.w * 0.6, -b.h * 0.25, 0], [0, 0, 0]); } catch (eT) {} }
+        cpt_keys(cpt_tr(N, "Rotate Z"), [[t, way == "zoom" ? fan : fan - sgn * (way == "trazo" ? 24 : 14)], [t + D, fan]], [80, 20]);
+        if (way == "trazo") cpt_keys(cpt_tr(N, "Scale"), [[t, [0, 0]], [t + D * 0.45, [zs * 1.07, zs * 1.07]], [t + D * 0.9, [zs, zs]]], [50, 50]);
+        else cpt_keys(cpt_tr(N, "Scale"), [[t, [(way == "zoom" ? 40 : 80) * z, (way == "zoom" ? 40 : 80) * z]], [t + D, [zs, zs]]], [80, 20]);
+    }
+    if (way == "trazo") { // el trazo que las va encendiendo y las chispas del final, colgados del nulo
+        var cp = cpt_tr(C, "Position").value, Q = [], ts = X.t0, td = X.D * 0.6 + n * Math.max(X.stag, X.fd * 3), bw = big;
+        for (i = 0; i < n; i++) Q.push(T[i] ? [cp[0] + T[i][0] * zBase, cp[1] + T[i][1] * zBase] : [B[i].cx, B[i].cy]);
+        var q0 = Q[0], q1 = Q[n - 1], sty = Math.floor(X.R() * 3), pts = sty == 0 ? [[q0[0] - sgn * bw * 0.75, q0[1] + bw * 0.15], [q0[0] - sgn * bw * 0.1, q0[1] - bw * 0.22]] : (sty == 1 ? [[q0[0] - sgn * bw * 0.5, q0[1] - bw * 0.9], [q0[0] - sgn * bw * 0.35, q0[1] - bw * 0.2], [q0[0], q0[1] - bw * 0.05]] : [[q0[0] + sgn * bw * 0.4, q0[1] - bw * 0.7], [q0[0] - sgn * bw * 0.3, q0[1] - bw * 0.45], [q0[0] - sgn * bw * 0.25, q0[1] - bw * 0.02]]);
+        for (i = n > 2 ? 1 : 0; i < n - 1; i++) pts.push([Q[i][0] + sgn * bw * 0.16, Q[i][1] - bw * 0.08]);
+        pts.push([q1[0] + sgn * bw * 0.12, q1[1] - bw * 0.1]); pts.push([q1[0] + sgn * bw * 0.1, q1[1] + bw * 0.5]);
+        var tr = cpt_shape(X, "Trazo capturas", ts, ts + td * 1.9), tg = cpt_group(tr, "Trazo", { shapes: [cpt_path(pts, false, true)], stroke: cpt_mix(X.col, [1, 1, 1], 0.35), width: 17 * X.k * X.w, trim: true, taper: [92, 4] });
+        cpt_keys(cpt_trimEnd(tg), [[ts, 0], [ts + td, 100]], [45, 55]); cpt_keys(cpt_trimStart(tg), [[ts + td * 0.3, 0], [ts + td * 1.3, 100]], [45, 55]);
+        cpt_glowShape(X, tr, 34 * X.k); tr.parent = C;
+        var sp2 = cpt_shape(X, "Chispas capturas", ts + td * 0.8, ts + td * 2.2), e = [q1[0] + sgn * bw * 0.1, q1[1] + bw * 0.46];
+        for (i = 0; i < 5; i++) { var an2 = Math.PI / 2 - sgn * 0.25 + (i - 2) * 0.5 + (X.R() - 0.5) * 0.2, g1 = bw * (0.06 + X.R() * 0.05), l1 = bw * (0.13 + X.R() * 0.16), c2 = Math.cos(an2), s2 = Math.sin(an2), t5 = ts + td * 0.82 + X.R() * X.D * 0.15, gg = cpt_group(sp2, "Chispa " + (i + 1), { shapes: [cpt_path([[e[0] + c2 * g1, e[1] + s2 * g1], [e[0] + c2 * (g1 + l1), e[1] + s2 * (g1 + l1)]], false, false)], stroke: cpt_mix(X.col, [1, 1, 1], 0.35), width: 9 * X.k * X.w, trim: true, taper: [40, 10] });
+            cpt_keys(cpt_trimEnd(gg), [[t5, 0], [t5 + X.D * 0.45, 100]], [25, 75]); cpt_keys(cpt_trimStart(gg), [[t5 + X.D * 0.25, 0], [t5 + X.D * 0.8, 100]], [25, 75]); }
+        cpt_glowShape(X, sp2, 22 * X.k); sp2.parent = C;
+        try { tr.moveToBeginning(); sp2.moveToBeginning(); C.moveToBeginning(); } catch (eM) {}
     }
     // al quitar, el abanico vuelve a 0: la clave final al cierre de la comp no hace falta, se restaura el giro
 }
@@ -564,11 +612,11 @@ function cpt_wave(X) {
 }
 // Bloques: cuadros que nacen en una esquina y parpadean
 function cpt_blocks(X) {
-    var W = X.c.width, H = X.c.height, cell = Math.max(W, H) / (14 + Math.floor(X.R() * 5)), D = X.D * 1.6, L = cpt_shape(X, "Bloques", X.t0, X.t0 + D + X.fd);
+    var bx = X.sel.length ? cpt_union(X) : { x: X.c.width * 0.06, y: X.c.height * 0.06, w: X.c.width * 0.88, h: X.c.height * 0.88 }, cell = (X.sel.length ? Math.max(Math.min(bx.w, bx.h) * 0.16, Math.max(bx.w, bx.h) * 0.06) : Math.min(X.c.width, X.c.height) * 0.04) * X.sc, D = X.D * 1.6, L = cpt_shape(X, "Bloques", X.t0, X.t0 + D + X.fd);
     L.motionBlur = false;
     var r = X.dir.indexOf("r") >= 0, b = X.dir.indexOf("b") >= 0, i, t = X.t0, n = 26;
     for (i = 0; i < n; i++) {
-        var a = Math.floor(Math.pow(X.R(), 1.5) * 7), q = Math.floor(Math.pow(X.R(), 1.5) * 7), x = r ? W - (a + 1) * cell : a * cell, y = b ? H - (q + 1) * cell : q * cell;
+        var a = Math.floor(Math.pow(X.R(), 1.8) * 6), q = Math.floor(Math.pow(X.R(), 1.8) * 6), x = (r ? bx.x + bx.w - (a - 1) * cell : bx.x + (a - 2) * cell), y = (b ? bx.y + bx.h - (q - 1) * cell : bx.y + (q - 2) * cell);
         var g = cpt_group(L, "Cuadro " + i, { shapes: [cpt_box(x, y, x + cell, y + cell)], fill: X.R() < 0.3 ? cpt_mix(X.col, [1, 1, 1], 0.5) : X.col });
         var ts = t + (a + q) / 14 * D * 0.5 + X.R() * D * 0.1, o = Math.round(40 + X.R() * 60);
         cpt_keys(cpt_gt(g, "Group Opacity"), [[t - X.fd, 0], [ts, o], [ts + X.fd, 0], [ts + X.fd * 3, o], [ts + D * (0.25 + X.R() * 0.2), 0]], "hold");
@@ -609,6 +657,20 @@ function cpt_burst(X) {
         cpt_keys(cpt_gt(g, "Rotation"), [[t, 0], [t + D, (X.R() - 0.5) * 500]], [80, 10]);
         cpt_keys(cpt_gt(g, "Scale"), [[t, [0, 0]], [t + D * 0.12, [110, 110]], [t + D * 0.55, [90, 90]], [t + D, [0, 0]]], [50, 50]);
     }
+}
+// Chispas: trazos cortos y curvos que saltan alrededor de lo seleccionado (o del centro)
+function cpt_spark(X) {
+    var u = cpt_union(X), k = X.k, D = X.D * 1.3, L = cpt_shape(X, "Chispas", X.t0, X.t0 + D * 1.5 + X.fd), n = 9 + Math.floor(X.R() * 5), i, t = X.t0, rx = X.sel.length ? u.w * 0.5 : 90 * k, ry = X.sel.length ? u.h * 0.5 : 90 * k, off = X.R() * 6.28;
+    cpt_tr(L, "Position").setValue([u.cx, u.cy]);
+    for (i = 0; i < n; i++) {
+        var a = off + (i + (X.R() - 0.5) * 0.5) / n * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), g0 = (26 + X.R() * 20) * k, len = (110 + X.R() * 170) * k, bend = (X.R() - 0.5) * len * 0.7;
+        // sale del borde (rectangulo redondeado) y se curva al alejarse
+        var m = Math.pow(Math.pow(Math.abs(c), 4) + Math.pow(Math.abs(q), 4), 0.25), p0 = [c / m * rx + c * g0, q / m * ry + q * g0], p2 = [p0[0] + c * len, p0[1] + q * len], p1 = [(p0[0] + p2[0]) / 2 - q * bend, (p0[1] + p2[1]) / 2 + c * bend];
+        var ts = t + X.R() * D * 0.25, d = D * (0.5 + X.R() * 0.35), g = cpt_group(L, "Chispa " + (i + 1), { shapes: [cpt_path([p0, p1, p2], false, true)], stroke: X.R() < 0.35 ? cpt_mix(X.col, [1, 1, 1], 0.6) : X.col, width: (5 + X.R() * 6) * k * X.w, trim: true, taper: [60, 10] });
+        cpt_keys(cpt_trimEnd(g), [[ts, 0], [ts + d, 100]], [30, 70]);
+        cpt_keys(cpt_trimStart(g), [[ts + d * 0.5, 0], [ts + d * 1.5, 100]], [30, 70]);
+    }
+    cpt_glowShape(X, L, 22 * k);
 }
 // Corte: tajo de luz en diagonal
 function cpt_slash(X) {
@@ -978,7 +1040,7 @@ function cpt_lines(X) {
 }
 function cpt_arcs(X) {
     if (X.role == "trans") return cpt_transAll(X, "circle");
-    var u = cpt_union(X), n = 2 + Math.floor(X.R() * 2), i, D = X.D * 1.4, top = X.sel[0];
+    var u = cpt_union(X), n = 2 + Math.floor(X.R() * 2), i, D = X.D * 1.4;
     var C = cpt_control(X, cpt_uniqueName(X, "Control arcos"), [u.cx, u.cy], [["Color", X.col]], true);
     for (i = 0; i < n; i++) {
         var s = i % 2 ? -1 : 1, hh = u.h * (0.75 + X.R() * 0.35), ww = u.w * (0.6 + X.R() * 0.3), o = (X.R() - 0.5) * u.w * 0.3, S = cpt_shape(X, "Arco", X.t0, X.t0 + D * 1.7);
@@ -1001,7 +1063,7 @@ function cpt_transAll(X, kind) {
 
 // ================================================================ ELEMENTOS: solos, como entrada o como transicion
 // name -> [figura que destapa, en que momento (fraccion de la duracion) aparece la capa]
-var CPT_ROLE = { load: ["circle", 2.2], wave: ["circle", 0], blocks: ["grid", 0], cursor: ["circle", 1.15], burst: ["kind", 0], slash: ["slash", 0.12], arrow: ["circle", 1.0], mark: ["brush", 0.6], wipe: ["bars", 0] };
+var CPT_ROLE = { load: ["circle", 2.2], wave: ["circle", 0], blocks: ["grid", 0], cursor: ["circle", 1.15], burst: ["kind", 0], slash: ["slash", 0.12], arrow: ["circle", 1.0], mark: ["brush", 0.6], wipe: ["bars", 0], spark: ["circle", 0.1] };
 function cpt_element(X, fn) {
     if (X.role != "in" && X.role != "trans") { fn(X); return; }
     var Z = CPT_ROLE[X.name], all = X.sel, i;
@@ -1026,7 +1088,7 @@ function cpt_roleOk(fn) { return function (X) { cpt_element(X, fn); }; }
 var CPT_DO = {
     neon: [cpt_neon, 1], flick: [cpt_flick, 1], drop: [cpt_drop, 1], stretch: [cpt_stretch, 1], write: [cpt_write, 1], select: [cpt_select, 1],
     boxes: [cpt_boxes, 1], cutout: [cpt_cutout, 1], pixel: [cpt_pixel, 1], shots: [cpt_shots, 1], trails: [cpt_trails, 1],
-    streak: [cpt_streak, 0], lines: [cpt_lines, 0], arcs: [cpt_arcs, 1], load: [cpt_roleOk(cpt_load), 0], wave: [cpt_roleOk(cpt_wave), 0], blocks: [cpt_roleOk(cpt_blocks), 0], cursor: [cpt_roleOk(cpt_cursor), 0],
+    streak: [cpt_streak, 0], lines: [cpt_lines, 0], arcs: [cpt_arcs, 0], spark: [cpt_roleOk(cpt_spark), 0], load: [cpt_roleOk(cpt_load), 0], wave: [cpt_roleOk(cpt_wave), 0], blocks: [cpt_roleOk(cpt_blocks), 0], cursor: [cpt_roleOk(cpt_cursor), 0],
     burst: [cpt_roleOk(cpt_burst), 0], slash: [cpt_roleOk(cpt_slash), 0], arrow: [cpt_roleOk(cpt_arrow), 0], mark: [cpt_roleOk(cpt_mark1), 0], wipe: [cpt_roleOk(cpt_wipe), 0]
 };
 function cpt_need(name, o) { return CPT_DO[name][1] || (o && (o.role == "in" || o.role == "trans")); }
@@ -1079,7 +1141,9 @@ function cpt_run(name, o) {
     app.beginUndoGroup("Captionation: " + name);
     try {
         // repetir la misma animacion sobre la misma capa la reemplaza
-        for (var i = 0; i < sel.length; i++) { var a = cpt_metas(sel[i]); for (var q = 0; q < a.length; q++) if (a[q].name == name) cpt_removeGroup(c, a[q].gid); }
+        // lo que entra en la capa reemplaza lo que ya tenia (la ultima gana); los adornos sueltos se suman
+        var takes = cpt_need(name, o || {});
+        for (var i = 0; i < sel.length; i++) { var a = cpt_metas(sel[i]); for (var q = 0; q < a.length; q++) if (a[q].name == name || (takes && CPT_DO[a[q].name] && cpt_need(a[q].name, cpt_loadO(c, a[q].gid) || {}))) cpt_removeGroup(c, a[q].gid); }
         var now = c.time;
         cpt_exec(c, name, o || {}, sel, Number(o.seed) || 1, now);
         c.time = now;
@@ -1114,6 +1178,14 @@ function cpt_redo(change, keepSeed) {
         app.endUndoGroup();
         return "ok:" + T.name;
     } catch (e) { app.endUndoGroup(); return cpt_err(e); }
+}
+function cpt_selInfo() {
+    try {
+        var c = app.project.activeItem; if (!(c && c instanceof CompItem)) return "none";
+        var s = c.selectedLayers, out = [], seen = {}; if (!s.length) return "none";
+        for (var i = 0; i < s.length; i++) { var a = cpt_metas(s[i]); for (var q = 0; q < a.length; q++) if (!seen[a[q].name]) { seen[a[q].name] = 1; out.push(a[q].name); } }
+        return "ok:" + out.join(",");
+    } catch (e) { return "none"; }
 }
 function cpt_variant(o) { return cpt_redo(o, false); }
 function cpt_adjust(o) { return cpt_redo(o, true); }
